@@ -1231,10 +1231,14 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
         </div>
         <div class="rule-card">
           <h3>Recovery &amp; progression</h3>
-          <p>Never take main lifts to failure (keep 2–3 RIR). Your first pass with the starter deload is <strong>40 days</strong>, and every regular cycle (1A → DL) is <strong>36 days</strong> (~5 weeks). After the final Deload, open Maxes above and finish the cycle.</p>
+          <p>Never take main lifts to failure (keep 2–3 RIR in blocks 1–3, 1–2 RIR in 4A peak). Your first pass with the starter deload is <strong>40 days</strong>, and every regular cycle (1A → DL) is <strong>36 days</strong> (~5 weeks). After the final Deload, open Maxes above and finish the cycle.</p>
         </div>
         <div class="rule-card">
-          <h3>When to add weight</h3>
+          <h3>Accessory progression</h3>
+          <p>Use <strong>double progression</strong>: when you hit the top of the rep range on <strong>every</strong> set with clean form (e.g. 3×10 for 8–10), add weight next time and build back up from the bottom of the range.</p>
+        </div>
+        <div class="rule-card">
+          <h3>When to add weight (main lifts)</h3>
           <p>Only if every heavy set in <strong>4A</strong> was clean with at least 1 rep in reserve. Grinding or form breaking down? Repeat the cycle with the same maxes. That is still progress.</p>
         </div>
         <div class="rule-card">
@@ -1652,12 +1656,24 @@ function formatSetsSummary(sets) {
     return `${p}${s.reps} reps`;
   }).join(" · ");
 }
-function lastLogged(exId) {
+function isDeloadStep(stepShort) {
+  return stepShort === "DL 0" || stepShort === "DL";
+}
+function deloadAccessoryKg(rawKg) {
+  const n = parseNum(rawKg);
+  if (!Number.isFinite(n) || n <= 0) return "";
+  const target = n * 0.8;
+  const step = n < 15 ? 1 : 2.5;
+  return String(Math.max(step, Math.round(target / step) * step));
+}
+function lastLogged(exId, skipDeload = true) {
   for (let i = state.history.length - 1; i >= 0; i--) {
-    const it = state.history[i].items.find(x => x.id === exId && ((x.sets && x.sets.length) || x.kg || x.reps));
+    const h = state.history[i];
+    if (skipDeload && isDeloadStep(h.step)) continue;
+    const it = h.items.find(x => x.id === exId && ((x.sets && x.sets.length) || x.kg || x.reps));
     if (it) {
       const summary = it.summary || (it.sets && it.sets.length ? formatSetsSummary(it.sets) : `${it.kg ? fmt(it.kg) + " kg" : ""}${it.kg && it.reps ? " × " : ""}${it.reps || ""}`);
-      return { date: state.history[i].date, sets: it.sets || null, summary, kg: it.kg || "", reps: it.reps || "" };
+      return { date: h.date, sets: it.sets || null, summary, kg: it.kg || "", reps: it.reps || "" };
     }
   }
   return null;
@@ -1959,14 +1975,16 @@ function mainTemplateRows(spec, workKg, isDl, maxKg) {
   return rows;
 }
 
-function exTemplateRows(ex, setsCount, prev) {
+function exTemplateRows(ex, setsCount, prev, isDl) {
   const rows = [];
   for (let i = 0; i < setsCount; i++) {
     const prevSet = prev && prev.sets && prev.sets[i];
+    const baseKg = (prevSet && prevSet.kg) || (prev && prev.sets && prev.sets[0] && prev.sets[0].kg) || (prev && prev.kg) || "";
+    const suggestedKg = isDl && baseKg ? deloadAccessoryKg(baseKg) : baseKg;
     rows.push({
-      kg: (prevSet && prevSet.kg) || (prev && prev.kg) || "",
-      reps: (prevSet && prevSet.reps) || "",
-      placeholderReps: (prevSet && prevSet.reps) || ex.reps,
+      kg: suggestedKg,
+      reps: isDl ? "" : ((prevSet && prevSet.reps) || ""),
+      placeholderReps: isDl ? ex.reps : ((prevSet && prevSet.reps) || ex.reps),
       tag: ""
     });
   }
@@ -2021,8 +2039,8 @@ function saveWorkout(finishLive) {
   }
   P.ex.forEach(ex => {
     const setsCount = S.dl ? Math.max(1, Math.ceil(ex.sets / 2)) : ex.sets;
-    const prev = lastLogged(ex.id);
-    const tmpl = exTemplateRows(ex, setsCount, prev);
+    const prev = lastLogged(ex.id, true);
+    const tmpl = exTemplateRows(ex, setsCount, prev, !!S.dl);
     const sets = getExerciseSets(ex.id, tmpl);
     const logged = sets.filter(s => s.done || s.kg || s.reps).map(s => ({
       kg: s.kg || "",
@@ -2288,14 +2306,16 @@ function renderSheet() {
   html += `<div class="ex-list">`;
   P.ex.forEach(ex => {
     const setsCount = S.dl ? Math.max(1, Math.ceil(ex.sets / 2)) : ex.sets;
-    const prev = lastLogged(ex.id);
-    const tmpl = exTemplateRows(ex, setsCount, prev);
+    const prev = lastLogged(ex.id, true);
+    const tmpl = exTemplateRows(ex, setsCount, prev, !!S.dl);
     exerciseTemplates[ex.id] = tmpl;
     const sets = getExerciseSets(ex.id, tmpl);
     const doneCount = sets.filter(s => s.done).length;
     const allDone = sets.length > 0 && doneCount === sets.length;
     const prevHtml = prev
-      ? `<div class="ex-prev">Last time (${esc(prev.date.slice(5))}): ${esc(prev.summary)}</div>`
+      ? (S.dl
+          ? `<div class="ex-prev">Deload (~20% lighter than ${esc(prev.date.slice(5))}: ${esc(prev.summary)})</div>`
+          : `<div class="ex-prev">Last time (${esc(prev.date.slice(5))}): ${esc(prev.summary)}</div>`)
       : "";
 
     html += `
