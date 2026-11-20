@@ -1135,15 +1135,15 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
     <div class="max-grid">
       <div class="max-field">
         <label for="m-squat">Squat</label>
-        <div class="num-row"><input id="m-squat" type="number" inputmode="decimal" step="2.5" min="20"><span>kg</span></div>
+        <div class="num-row"><input id="m-squat" type="text" inputmode="decimal" autocomplete="off"><span>kg</span></div>
       </div>
       <div class="max-field">
         <label for="m-bench">Bench</label>
-        <div class="num-row"><input id="m-bench" type="number" inputmode="decimal" step="2.5" min="20"><span>kg</span></div>
+        <div class="num-row"><input id="m-bench" type="text" inputmode="decimal" autocomplete="off"><span>kg</span></div>
       </div>
       <div class="max-field">
         <label for="m-dead">Deadlift</label>
-        <div class="num-row"><input id="m-dead" type="number" inputmode="decimal" step="2.5" min="20"><span>kg</span></div>
+        <div class="num-row"><input id="m-dead" type="text" inputmode="decimal" autocomplete="off"><span>kg</span></div>
       </div>
     </div>
     <div class="fatigue-box" style="border-style:solid">
@@ -1179,9 +1179,9 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
       <span style="font-size:0.8rem;font-weight:700;color:var(--muted)">Add past max entry (e.g. when your bench was 60 kg — sorted by date)</span>
       <div class="milestone-form">
         <input type="date" id="ms-date" aria-label="Date">
-        <input type="number" id="ms-sq" inputmode="decimal" placeholder="Squat">
-        <input type="number" id="ms-bp" inputmode="decimal" placeholder="Bench">
-        <input type="number" id="ms-dl" inputmode="decimal" placeholder="Deadlift">
+        <input type="text" id="ms-sq" inputmode="decimal" autocomplete="off" placeholder="Squat">
+        <input type="text" id="ms-bp" inputmode="decimal" autocomplete="off" placeholder="Bench">
+        <input type="text" id="ms-dl" inputmode="decimal" autocomplete="off" placeholder="Deadlift">
         <button type="button" class="btn dark" id="add-ms-btn">Add</button>
       </div>
     </div>
@@ -1493,6 +1493,8 @@ const roundBar = kg => {
   return Math.max(20, Math.round(kg / step) * step);
 };
 const fmt = n => String(n).replace(",", ".");
+const parseNum = v => parseFloat(String(v || "").trim().replace(",", "."));
+const cleanDec = v => String(v || "").replace(",", ".").replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
 
@@ -1543,7 +1545,7 @@ $("close-history-btn").addEventListener("click", () => toggleDrawer("history"));
   const el = $("m-" + k);
   el.value = state.max[k];
   el.addEventListener("input", () => {
-    const v = parseFloat(el.value);
+    const v = parseNum(el.value);
     if (v >= 20 && v <= 500) {
       state.max[k] = v;
       if (state.milestones.length) {
@@ -2216,8 +2218,8 @@ function renderSheet() {
       return `
         <tr class="set-row${s.done ? " done" : ""}${isBo ? " is-bo" : ""}" data-idx="${idx}" data-tkg="${esc(t.kg || "")}" data-treps="${esc(t.reps || "")}">
           <td>${esc(label)}</td>
-          <td><input class="set-in" type="number" inputmode="decimal" step="${stepKg}" placeholder="${esc(phKg)}" data-sf="kg" value="${esc(s.kg)}" aria-label="Set ${label} weight"></td>
-          <td><input class="set-in" type="number" inputmode="numeric" step="1" min="0" placeholder="${esc(phReps)}" data-sf="reps" value="${esc(s.reps)}" aria-label="Set ${label} reps"></td>
+          <td><input class="set-in" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(phKg)}" data-sf="kg" value="${esc(s.kg)}" aria-label="Set ${label} weight"></td>
+          <td><input class="set-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="${esc(phReps)}" data-sf="reps" value="${esc(s.reps)}" aria-label="Set ${label} reps"></td>
           <td><button type="button" class="set-done-btn" data-sf="done" aria-pressed="${!!s.done}" aria-label="Mark set ${label} done">✓</button></td>
         </tr>`;
     }).join("");
@@ -2359,7 +2361,9 @@ function renderSheet() {
       tr.querySelectorAll("input[data-sf]").forEach(inp => {
         inp.addEventListener("input", () => {
           const sets = getExerciseSets(exId, tmpl);
-          sets[idx][inp.dataset.sf] = inp.value;
+          const cleaned = inp.dataset.sf === "kg" ? cleanDec(inp.value) : inp.value.replace(/[^0-9]/g, "");
+          if (cleaned !== inp.value) inp.value = cleaned;
+          sets[idx][inp.dataset.sf] = cleaned;
           saveExerciseSets(exId, sets);
           updateDockButtons();
         });
@@ -2493,9 +2497,9 @@ function renderChart() {
 $("add-ms-btn").addEventListener("click", () => {
   const date = $("ms-date").value || todayISO();
   const label = date.slice(0, 7);
-  const sq = parseFloat($("ms-sq").value) || 0;
-  const bp = parseFloat($("ms-bp").value) || 0;
-  const dl = parseFloat($("ms-dl").value) || 0;
+  const sq = parseNum($("ms-sq").value) || 0;
+  const bp = parseNum($("ms-bp").value) || 0;
+  const dl = parseNum($("ms-dl").value) || 0;
   if (!sq && !bp && !dl) return;
   state.milestones.push({ label, date, squat: sq, bench: bp, dead: dl });
   state.milestones.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
