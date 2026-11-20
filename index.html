@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -65,9 +65,11 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 body {
   margin: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
@@ -84,7 +86,7 @@ body {
   gap: 16px;
 }
 
-button, input, textarea { font-family: inherit; }
+button, input, textarea { font-family: inherit; touch-action: manipulation; }
 button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--pull);
   outline-offset: 2px;
@@ -993,7 +995,7 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
 
 @media (max-width: 600px) {
   .ex-card { padding: 14px 16px; }
-  .set-in { font-size: 0.9rem; max-width: none; }
+  .set-in, .milestone-form input, .sync-area { font-size: 16px; max-width: none; }
 }
 
 /* ===== Active workout stopwatch ===== */
