@@ -1105,6 +1105,118 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
 .seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 10px; background: var(--surface-2); }
 .seg-btn { border: none; background: transparent; color: var(--muted); font: inherit; font-size: .78rem; font-weight: 700; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
 .seg-btn[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+/* ===== Mobile gym ergonomics ===== */
+.stepper-card { padding: 10px 14px; gap: 0; }
+.stepper-toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  padding: 2px 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.stepper-toggle-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.stepper-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.stepper-pill.is-dl { background: var(--deload); color: #161200; }
+.stepper-chev {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.steps-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.steps-body.hidden { display: none; }
+
+/* Full-width clean accessory header */
+.ex-card-head { flex-direction: column; gap: 4px; }
+.ex-head-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ex-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ex-meta-line strong { color: var(--ink); font-weight: 700; }
+.ex-meta-line .rir-pill { margin-left: 0; }
+
+/* Quieter +/- set links */
+.set-actions { justify-content: flex-end; gap: 10px; margin-top: -2px; }
+.set-add-btn {
+  height: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+.set-add-btn:hover { opacity: 1; background: var(--surface-2); color: var(--ink); }
+
+/* Rest timer popover in bottom dock */
+.rest-pop {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  z-index: 30;
+}
+.rest-pop.hidden { display: none; }
+.dock-rest-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.dock-rest-btn:hover { border-color: var(--muted); }
+.dock-rest-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 </style>
 </head>
 <body>
@@ -1192,13 +1304,19 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
     <div class="hist-list" id="hist-list"></div>
   </section>
 
-  <!-- Linear Stepper -->
+  <!-- Collapsible Linear Stepper -->
   <section class="stepper-card" aria-label="Cycle step">
-    <div class="stepper-top">
-      <div class="stepper-label" id="step-heading"></div>
+    <button type="button" class="stepper-toggle" id="stepper-toggle" aria-expanded="false" aria-controls="steps-body">
+      <div class="stepper-toggle-left">
+        <span class="stepper-pill" id="step-pill">DL 0</span>
+        <span class="stepper-label" id="step-heading"></span>
+      </div>
+      <span class="stepper-chev" id="stepper-chev">Rounds ▾</span>
+    </button>
+    <div class="steps-body hidden" id="steps-body">
+      <div class="steps-grid" id="steps-grid"></div>
+      <p class="stepper-note" id="step-note"></p>
     </div>
-    <div class="steps-grid" id="steps-grid"></div>
-    <p class="stepper-note" id="step-note"></p>
   </section>
 
   <!-- 4 Clean Day Tabs -->
@@ -1266,6 +1384,15 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
 
 <div class="dock hidden" id="dock">
   <div class="dock-inner">
+    <div class="rest-pop hidden" id="rest-pop" aria-label="Rest timer presets">
+      <button type="button" class="t-pill auto" id="auto-rest-btn" aria-pressed="true" title="Auto-start rest timer when you check a set ✓">Auto ✓</button>
+      <button type="button" class="t-pill" data-sec="60">1:00</button>
+      <button type="button" class="t-pill" data-sec="90">1:30</button>
+      <button type="button" class="t-pill" data-sec="120">2:00</button>
+      <button type="button" class="t-pill" data-sec="180">3:00</button>
+      <button type="button" class="t-pill" data-sec="240">4:00</button>
+    </div>
+    <button type="button" class="dock-rest-btn" id="rest-menu-btn" aria-expanded="false" aria-controls="rest-pop" title="Rest timer">⏱ Rest</button>
     <div class="dock-session hidden" id="dock-session">
       <span class="live-dot"></span>
       <span class="sess-tag" id="sess-tag" title="Return to active workout"></span>
@@ -1807,7 +1934,10 @@ function paintClocks() {
   if (!timerEnd && timerFlash) { text = "Go!"; cls = "timer-val done"; }
   els.forEach(el => { el.textContent = text; el.className = cls; });
   const dockT = $("dock-timer");
-  if (dockT) dockT.classList.toggle("hidden", !(timerEnd || timerFlash));
+  const timerActive = !!(timerEnd || timerFlash);
+  if (dockT) dockT.classList.toggle("hidden", !timerActive);
+  const restBtn = $("rest-menu-btn");
+  if (restBtn) restBtn.classList.toggle("hidden", timerActive);
 
   // 2. Active workout stopwatch
   const s = state.session;
@@ -1906,6 +2036,11 @@ function renderHeaderAndStepper() {
   $("cycle-subtitle").textContent = `Cycle ${state.cycle} · Legs → Push → Pull → Rest`;
   $("maxes-summary").textContent = `${fmt(state.max.squat)} / ${fmt(state.max.bench)} / ${fmt(state.max.dead)}`;
   $("streak-pill").innerHTML = `<span class="streak-fire${streak > 0 ? " lit" : ""}">🔥 ${streak}</span> <span class="pill-label">· History (${state.history.length})</span>`;
+  const pill = $("step-pill");
+  if (pill) {
+    pill.textContent = S.short;
+    pill.classList.toggle("is-dl", !!S.dl);
+  }
   $("step-heading").innerHTML = `${S.title} <span>(${state.step + 1}/${STEPS.length})</span>`;
   $("step-note").textContent = S.note;
 
@@ -1921,10 +2056,20 @@ function renderHeaderAndStepper() {
   }).join("");
 }
 
+function setStepperOpen(open) {
+  $("steps-body").classList.toggle("hidden", !open);
+  $("stepper-toggle").setAttribute("aria-expanded", String(open));
+  $("stepper-chev").textContent = open ? "Hide ▴" : "Rounds ▾";
+}
+$("stepper-toggle").addEventListener("click", () => {
+  setStepperOpen($("steps-body").classList.contains("hidden"));
+});
+
 $("steps-grid").addEventListener("click", e => {
   const b = e.target.closest(".step-btn");
   if (!b) return;
   state.step = Number(b.dataset.step);
+  setStepperOpen(false);
   save(); renderAll();
 });
 
@@ -2217,18 +2362,7 @@ function renderSheet() {
     <div class="live-banner${state.session.pausedAt ? " paused" : ""}">
       <span>${state.session.pausedAt ? "⏸ Workout paused" : "● Workout in progress"}</span>
       <span class="lb-time" id="live-banner-time">${formatClock(getSessionMs())}</span>
-    </div>` : ""}
-    <div class="timer-strip">
-      <div class="timer-left">Rest <span class="timer-val" id="timer-val">0:00</span></div>
-      <div class="timer-pills">
-        <button type="button" class="t-pill auto" id="auto-rest-btn" aria-pressed="${!!state.autoRest}" title="Automatically start rest timer when you check off a set ✓">Auto${state.autoRest ? " ✓" : ""}</button>
-        <button type="button" class="t-pill" data-sec="90">1:30</button>
-        <button type="button" class="t-pill" data-sec="120">2:00</button>
-        <button type="button" class="t-pill" data-sec="180">3:00</button>
-        <button type="button" class="t-pill" data-sec="240">4:00</button>
-        <button type="button" class="t-pill stop" id="timer-stop">Stop</button>
-      </div>
-    </div>`;
+    </div>` : ""}`;
 
   function renderSetTable(exId, sets, tmpl, stepKg, isMain) {
     const rowsHtml = sets.map((s, idx) => {
@@ -2254,8 +2388,8 @@ function renderSheet() {
         <tbody>${rowsHtml}</tbody>
       </table>
       <div class="set-actions">
-        <button type="button" class="set-add-btn" data-act="add-set">+ Add set</button>
-        ${sets.length > 1 ? `<button type="button" class="set-add-btn" data-act="rem-set">− Remove last</button>` : ""}
+        ${sets.length > 1 ? `<button type="button" class="set-add-btn" data-act="rem-set">− set</button>` : ""}
+        <button type="button" class="set-add-btn" data-act="add-set">+ set</button>
       </div>`;
   }
 
@@ -2321,15 +2455,17 @@ function renderSheet() {
     html += `
       <div class="ex-card${allDone ? " done" : ""}" data-id="${ex.id}" data-rest="${parseRestSeconds(ex.rest)}">
         <div class="ex-card-head">
-          <div>
-            <div class="ex-title">${ex.name}<span class="rir-pill">RIR ${S.dl ? "3+" : ex.rir}</span>${ex.alt ? `<span class="ex-alt">${ex.alt}</span>` : ""}</div>
-            ${ex.tip ? `<div class="ex-tip">${ex.tip}</div>` : ""}
-            ${prevHtml}
+          <div class="ex-head-top">
+            <div class="ex-title">${ex.name}${ex.alt ? `<span class="ex-alt">${ex.alt}</span>` : ""}</div>
+            <span class="ex-prog-badge${allDone ? " all" : ""}">${doneCount}/${sets.length}${allDone ? " ✓" : ""}</span>
           </div>
-          <div class="ex-target">
-            <div class="ex-sets">${setsCount} × ${ex.reps}</div>
-            <div class="ex-sub">rest ${ex.rest} · <span class="ex-prog-badge${allDone ? " all" : ""}">${doneCount}/${sets.length}${allDone ? " ✓" : ""}</span></div>
+          <div class="ex-meta-line">
+            <strong>${setsCount} × ${ex.reps}</strong>
+            <span>· rest ${ex.rest}</span>
+            <span class="rir-pill">RIR ${S.dl ? "3+" : ex.rir}</span>
           </div>
+          ${ex.tip ? `<div class="ex-tip">${ex.tip}</div>` : ""}
+          ${prevHtml}
         </div>
         ${renderSetTable(ex.id, sets, tmpl, "0.5", false)}
       </div>`;
@@ -2347,21 +2483,6 @@ function renderSheet() {
   sheet.innerHTML = html;
   updateDockButtons();
   paintTimer();
-
-  const autoBtn = $("auto-rest-btn");
-  if (autoBtn) {
-    autoBtn.addEventListener("click", () => {
-      state.autoRest = !state.autoRest;
-      save();
-      autoBtn.setAttribute("aria-pressed", String(state.autoRest));
-      autoBtn.textContent = state.autoRest ? "Auto ✓" : "Auto";
-      flashToast(state.autoRest ? "Auto-rest enabled" : "Auto-rest disabled");
-    });
-  }
-
-  sheet.querySelectorAll(".t-pill[data-sec]").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.sec))));
-  const stBtn = $("timer-stop");
-  if (stBtn) stBtn.addEventListener("click", stopTimer);
 
   sheet.querySelectorAll("[data-id]").forEach(card => {
     const exId = card.dataset.id;
@@ -2629,6 +2750,41 @@ $("sess-tag").addEventListener("click", () => {
   renderAll();
 });
 $("dock-stop").addEventListener("click", stopTimer);
+
+// Dock Rest Timer Popover
+function setRestPopOpen(open) {
+  $("rest-pop").classList.toggle("hidden", !open);
+  $("rest-menu-btn").setAttribute("aria-expanded", String(open));
+}
+function syncAutoRestBtn() {
+  const b = $("auto-rest-btn");
+  if (!b) return;
+  b.setAttribute("aria-pressed", String(!!state.autoRest));
+  b.textContent = state.autoRest ? "Auto ✓" : "Auto";
+}
+$("rest-menu-btn").addEventListener("click", e => {
+  e.stopPropagation();
+  setRestPopOpen($("rest-pop").classList.contains("hidden"));
+});
+$("rest-pop").querySelectorAll(".t-pill[data-sec]").forEach(b => {
+  b.addEventListener("click", () => {
+    startTimer(Number(b.dataset.sec));
+    setRestPopOpen(false);
+  });
+});
+$("auto-rest-btn").addEventListener("click", () => {
+  state.autoRest = !state.autoRest;
+  save();
+  syncAutoRestBtn();
+  flashToast(state.autoRest ? "Auto-rest enabled" : "Auto-rest disabled");
+});
+document.addEventListener("click", e => {
+  if (!$("rest-pop").classList.contains("hidden") && !e.target.closest("#rest-pop") && !e.target.closest("#rest-menu-btn")) {
+    setRestPopOpen(false);
+  }
+});
+
+syncAutoRestBtn();
 syncUI();
 </script>
 </body>
