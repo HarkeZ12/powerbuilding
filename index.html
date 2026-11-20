@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Powerbuilding">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1115'/%3E%3Crect x='4' y='14' width='24' height='4' rx='1' fill='%238f98a8'/%3E%3Crect x='7' y='8' width='4' height='16' rx='1.5' fill='%23c92a3e'/%3E%3Crect x='21' y='8' width='4' height='16' rx='1.5' fill='%23c92a3e'/%3E%3C/svg%3E">
 <title>My Powerbuilding</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1137,6 +1143,16 @@ label.ex-title, label.hero-name { cursor: pointer; display: block; }
         <div class="num-row"><input id="m-dead" type="number" inputmode="decimal" step="2.5" min="20"><span>kg</span></div>
       </div>
     </div>
+    <div class="fatigue-box" style="border-style:solid">
+      <div>
+        <strong>Smallest plate in your gym</strong>
+        <span>Rounds all barbell weights, warm-ups, and plate diagrams.</span>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Smallest plate" id="min-plate-seg">
+        <button type="button" class="seg-btn" role="radio" data-plate="2.5" aria-checked="true">2.5 kg (5 kg steps)</button>
+        <button type="button" class="seg-btn" role="radio" data-plate="1.25" aria-checked="false">1.25 kg (2.5 kg steps)</button>
+      </div>
+    </div>
     <div class="cycle-end">
       <strong>End of cycle: did 4A go well?</strong>
       <p>Add weight only if you hit <b>every heavy set in 4A</b> with clean technique and at least <b>1 rep left in the tank</b>. If you were grinding or your form broke down, repeat the cycle with the same maxes.</p>
@@ -1454,6 +1470,7 @@ function defaultState() {
     session: null, // { cycle, step, day, startedAt, pausedAt, pausedMs }
     autoRest: true,
     fatigue: "off", // "off" | "afterB" | "all": extra rest day
+    minPlate: 2.5, // smallest plate per side (2.5 -> 5 kg bar steps, 1.25 -> 2.5 kg bar steps)
     theme: ""
   };
 }
@@ -1467,6 +1484,11 @@ let state = (() => {
 
 const $ = id => document.getElementById(id);
 const round25 = kg => Math.max(20, Math.round(kg / 2.5) * 2.5);
+const barStep = () => (Number(state.minPlate) === 1.25 ? 2.5 : 5);
+const roundBar = kg => {
+  const step = barStep();
+  return Math.max(20, Math.round(kg / step) * step);
+};
 const fmt = n => String(n).replace(",", ".");
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
@@ -1560,6 +1582,21 @@ function finishCycle(addWeight) {
 $("new-cycle-btn").addEventListener("click", () => finishCycle(true));
 $("repeat-cycle-btn").addEventListener("click", () => finishCycle(false));
 
+function syncPlateToggle() {
+  const val = Number(state.minPlate) === 1.25 ? "1.25" : "2.5";
+  document.querySelectorAll("#min-plate-seg .seg-btn").forEach(b => {
+    b.setAttribute("aria-checked", String(b.dataset.plate === val));
+  });
+}
+document.querySelectorAll("#min-plate-seg .seg-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    state.minPlate = Number(b.dataset.plate);
+    save();
+    syncPlateToggle();
+    renderSheet();
+  });
+});
+
 // Streak (consecutive training weeks or recent activity within 4 days)
 function calcStreak() {
   if (!state.history.length) return 0;
@@ -1621,8 +1658,9 @@ function lastLogged(exId) {
 function calcPlates(totalKg) {
   let side = (totalKg - 20) / 2;
   if (side <= 0) return [];
+  const sizes = Number(state.minPlate) === 1.25 ? [25, 20, 15, 10, 5, 2.5, 1.25] : [25, 20, 15, 10, 5, 2.5];
   const out = [];
-  for (const s of [25, 20, 15, 10, 5, 2.5, 1.25]) {
+  for (const s of sizes) {
     while (side >= s - 1e-6) { out.push(s); side -= s; }
   }
   return out;
@@ -1651,14 +1689,14 @@ function warmups(workKg, isDl, lift) {
   if (lift === "dead") {
     if (workKg <= 60) return [{ kg: Math.min(40, workKg), r: "5" }];
     const out = [{ kg: 60, r: "5" }];
-    const w1 = round25(workKg * 0.72), w2 = round25(workKg * 0.88);
+    const w1 = roundBar(workKg * 0.72), w2 = roundBar(workKg * 0.88);
     if (w1 > 60 && w1 < workKg) out.push({ kg: w1, r: "3" });
     if (!isDl && w2 > w1 && w2 < workKg) out.push({ kg: w2, r: "1" });
     return out;
   }
   const out = [{ kg: 20, r: "10" }];
   if (workKg <= 40) return out;
-  const w1 = round25(workKg * 0.50), w2 = round25(workKg * 0.72), w3 = round25(workKg * 0.88);
+  const w1 = roundBar(workKg * 0.50), w2 = roundBar(workKg * 0.72), w3 = roundBar(workKg * 0.88);
   if (w1 > 20 && w1 < workKg) out.push({ kg: w1, r: "5" });
   if (w2 > w1 && w2 < workKg) out.push({ kg: w2, r: "3" });
   if (!isDl && w3 > w2 && w3 < workKg) out.push({ kg: w3, r: "1" });
@@ -1904,7 +1942,7 @@ function mainTemplateRows(spec, workKg, isDl, maxKg) {
     rows.push({ kg: String(workKg), reps: String(spec.reps), tag: "" });
   }
   if (spec.backoff && !isDl) {
-    const boKg = round25(maxKg * spec.backoff.pct);
+    const boKg = roundBar(maxKg * spec.backoff.pct);
     for (let i = 0; i < spec.backoff.sets; i++) {
       rows.push({ kg: String(boKg), reps: String(spec.backoff.reps), tag: "BO" });
     }
@@ -1951,7 +1989,7 @@ function saveWorkout(finishLive) {
 
   if (P.main) {
     const spec = S.lifts[P.main.lift];
-    const workKg = round25(state.max[P.main.lift] * spec.pct);
+    const workKg = roundBar(state.max[P.main.lift] * spec.pct);
     const tmpl = mainTemplateRows(spec, workKg, !!S.dl, state.max[P.main.lift]);
     const sets = getExerciseSets(P.main.id, tmpl);
     const logged = sets.map((s, idx) => {
@@ -2198,7 +2236,7 @@ function renderSheet() {
 
   if (P.main) {
     const spec = S.lifts[P.main.lift];
-    const workKg = round25(state.max[P.main.lift] * spec.pct);
+    const workKg = roundBar(state.max[P.main.lift] * spec.pct);
     const tmpl = mainTemplateRows(spec, workKg, !!S.dl, state.max[P.main.lift]);
     exerciseTemplates[P.main.id] = tmpl;
     const sets = getExerciseSets(P.main.id, tmpl);
@@ -2210,7 +2248,7 @@ function renderSheet() {
       : "";
     const wList = warmups(workKg, !!S.dl, P.main.lift);
     const backoff = spec.backoff && !S.dl
-      ? `<div class="backoff-strip"><span><strong>Back-off (BO row):</strong> ${spec.backoff.sets} × ${spec.backoff.reps} @ <strong>${fmt(round25(state.max[P.main.lift] * spec.backoff.pct))} kg</strong></span><span class="rir-pill">RIR 2–3</span></div>`
+      ? `<div class="backoff-strip"><span><strong>Back-off (BO row):</strong> ${spec.backoff.sets} × ${spec.backoff.reps} @ <strong>${fmt(roundBar(state.max[P.main.lift] * spec.backoff.pct))} kg</strong></span><span class="rir-pill">RIR 2–3</span></div>`
       : "";
 
     html += `
@@ -2234,7 +2272,7 @@ function renderSheet() {
           <strong>Warm-up:</strong>
           ${wList.map(w => `<span class="w-chip">${fmt(w.kg)} kg × ${w.r}</span>`).join("")}
         </div>
-        ${renderSetTable(P.main.id, sets, tmpl, "2.5", true)}
+        ${renderSetTable(P.main.id, sets, tmpl, String(barStep()), true)}
       </div>`;
   }
 
@@ -2526,8 +2564,13 @@ function renderAll() {
 }
 function syncUI() {
   ["squat", "bench", "dead"].forEach(k => $("m-" + k).value = state.max[k]);
+  syncPlateToggle();
   applyTheme();
   renderAll();
+}
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 
 $("save-btn").addEventListener("click", () => {
