@@ -145,6 +145,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border-radius: 50%;
   background: var(--day);
 }
+.streak-fire { font-weight: 800; color: var(--muted); }
+.streak-fire.lit { color: #e86b1a; }
+.pill-btn[aria-expanded="true"] .streak-fire { color: var(--bg); }
 
 /* Drawers (Maxes & History) */
 .drawer {
@@ -1880,7 +1883,7 @@ function renderHeaderAndStepper() {
   const streak = calcStreak();
   $("cycle-subtitle").textContent = `Cycle ${state.cycle} · Legs → Push → Pull → Rest`;
   $("maxes-summary").textContent = `${fmt(state.max.squat)} / ${fmt(state.max.bench)} / ${fmt(state.max.dead)}`;
-  $("streak-pill").textContent = `History · ${state.history.length}`;
+  $("streak-pill").innerHTML = `<span class="streak-fire${streak > 0 ? " lit" : ""}">🔥 ${streak}</span> <span class="pill-label">· History (${state.history.length})</span>`;
   $("step-heading").innerHTML = `${S.title} <span>(${state.step + 1}/${STEPS.length})</span>`;
   $("step-note").textContent = S.note;
 
