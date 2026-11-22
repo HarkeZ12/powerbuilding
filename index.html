@@ -1041,14 +1041,19 @@ function commitChange(mutate) {
   mutate();
   if (save()) return true;
   state = Object.assign(defaultState(), JSON.parse(snapshot));
+  unsavedChanges = !storedMatchesState();
   syncUI();
   alert("Nothing was changed: this phone refused to store it (storage full or blocked).");
   return false;
 }
+let unsavedChanges = false; // true while this tab holds changes the phone refused to store
 const save = () => {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
-  catch { flashToast("Could not save on this phone (storage full or blocked)"); return false; }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); unsavedChanges = false; return true; }
+  catch { unsavedChanges = true; flashToast("Could not save on this phone (storage full or blocked)"); return false; }
 };
+function storedMatchesState() {
+  try { return localStorage.getItem(STORE_KEY) === JSON.stringify(state); } catch { return false; }
+}
 
 // Theme
 function applyTheme() {
@@ -1479,11 +1484,19 @@ function adoptStoredState() {
   let raw;
   try { raw = localStorage.getItem(STORE_KEY); } catch { return; }
   if (!raw || raw === JSON.stringify(state)) return;
+  if (unsavedChanges) {
+    // This tab has sets the phone hasn't stored yet; keep them so Finish can try again
+    flashToast("Another tab changed the data. This tab keeps its unsaved sets.");
+    return;
+  }
   try {
     const p = JSON.parse(raw);
     if (!validBackup(p)) return;
     state = Object.assign(defaultState(), p);
+    const hadFinishOpen = $("finish-dlg").open;
+    if (hadFinishOpen) closeFinishSheet();
     syncUI();
+    if (hadFinishOpen) flashToast("The workout changed in another tab. Tap Finish again.");
   } catch {}
 }
 window.addEventListener("storage", e => { if (e.key === STORE_KEY) adoptStoredState(); });
@@ -1757,6 +1770,7 @@ function saveWorkout(finishLive) {
   if (!save()) {
     state.history = prevHistory;
     state.session = prevSession;
+    unsavedChanges = !storedMatchesState();
     renderSheet();
     alert("The workout was NOT saved: this phone refused to store it (storage full or blocked).\n\nYour sets are still on the page. Free some space or download a backup, then tap Finish again.");
     return;
@@ -2427,10 +2441,12 @@ $("quick-save-btn").addEventListener("click", () => openFinishSheet(false));
 $("sess-pause").addEventListener("click", togglePauseSession);
 
 // Finish sheet: nothing is saved or discarded with a single stray tap
-let finishLiveMode = false, finishOpenedAt = 0;
+let finishLiveMode = false, finishOpenedAt = 0, finishTarget = "";
+const workoutKey = () => [state.cycle, state.step, state.day, state.session ? state.session.startedAt : ""].join("|");
 function openFinishSheet(live) {
   finishLiveMode = live;
   finishOpenedAt = Date.now();
+  finishTarget = workoutKey();
   const all = dayProgress();
   const skippedOptional = all.filter(r => r.optional && r.done === 0);
   const rows = all.filter(r => !(r.optional && r.done === 0));
@@ -2469,7 +2485,11 @@ function closeFinishSheet() { $("finish-dlg").close(); }
 // Ignore taps in the first moment after opening (stops a double-tap on Finish from also hitting Save)
 const finishGuard = fn => () => { if (Date.now() - finishOpenedAt < 450) return; fn(); };
 $("finish-back").addEventListener("click", finishGuard(closeFinishSheet));
-$("finish-save").addEventListener("click", finishGuard(() => { closeFinishSheet(); saveWorkout(finishLiveMode); }));
+$("finish-save").addEventListener("click", finishGuard(() => {
+  closeFinishSheet();
+  if (workoutKey() !== finishTarget) { flashToast("The workout changed in another tab. Tap Finish again."); return; }
+  saveWorkout(finishLiveMode);
+}));
 $("finish-discard").addEventListener("click", finishGuard(() => { if (cancelWorkoutSession()) closeFinishSheet(); }));
 $("finish-dlg").addEventListener("click", e => { if (e.target === $("finish-dlg") && Date.now() - finishOpenedAt > 450) closeFinishSheet(); });
 $("sess-tag").addEventListener("click", () => {
