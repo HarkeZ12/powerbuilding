@@ -1,4 +1,4 @@
-const CACHE = "pb-app-v9";
+const CACHE = "pb-app-v10";
 const FONT_CACHE = "pb-fonts-v1";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
@@ -22,9 +22,10 @@ self.addEventListener("fetch", e => {
   if (FONT_HOSTS.includes(url.hostname)) {
     e.respondWith(
       caches.open(FONT_CACHE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-        if (res.ok) c.put(e.request, res.clone());
+        // ok = CORS response; opaque = no-cors (status unknown but cacheable)
+        if (res.ok || res.type === "opaque") c.put(e.request, res.clone());
         return res;
-      })))
+      }).catch(() => Response.error())))
     );
     return;
   }

@@ -14,7 +14,7 @@
 <title>My Powerbuilding</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
 /* Tokens: competition-plate colours for the days (10 kg green, 25 kg red, 20 kg blue, 15 kg yellow) */
 :root {
@@ -102,7 +102,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
   line-height: 1;
 }
 .title-group p { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
-.header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.header-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+@media (max-width: 360px) { .pill-btn { padding: 6px 10px; } .pill-btn .pill-val, .pill-btn .streak-fire { font-size: 1rem; } .pill-stack .pill-label { font-size: .72rem; } }
 
 .pill-btn {
   display: flex;
@@ -459,7 +460,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .ex-best small { color: var(--muted); font-size: .82rem; font-weight: 600; }
 .ex-best b { font-size: 1.5rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; }
 .ex-runs { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.ex-runs li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: .88rem; }
+.ex-runs li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: .88rem; }
 .ex-runs li small { display: block; color: var(--muted); font-size: .76rem; }
 .ex-runs li.dl { opacity: .7; }
 .ex-runs .run-sum { font-weight: 700; font-variant-numeric: tabular-nums; align-self: center; }
@@ -1267,12 +1268,14 @@ function warmups(workKg, isDl, lift) {
 // Unified battery-friendly ticker (Rest timer + Active workout stopwatch)
 let timerEnd = 0, tickId = null, timerFlash = false, flashId = null;
 
+// iOS only lets audio start from a tap. Every tap during a workout (✓, rest presets) wakes the
+// context; it goes back to sleep right after the beep, so it is idle between rests.
 let audioCtx = null;
 function unlockAudio() {
-  if (audioCtx) return;
+  if (!state.session && audioCtx) return;
   try {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    audioCtx.resume().then(() => audioCtx.suspend()).catch(() => {});
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   } catch { audioCtx = null; }
 }
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
@@ -1381,11 +1384,12 @@ function paintClocks() {
 function paintTimer() { paintClocks(); }
 
 // Screen stays on only while a workout is running and the app is visible
-let wakeLock = null, wakeBusy = false;
+let wakeLock = null, wakeBusy = false, wakeRefused = false;
 async function syncWakeLock() {
   if (!("wakeLock" in navigator) || wakeBusy) return;
   const want = !!(state.keepAwake && state.session && !state.session.pausedAt && !document.hidden);
   if (want === !!wakeLock) return;
+  if (want && wakeRefused) return; // retried only when you come back to the app, start/resume, or toggle it
   wakeBusy = true;
   try {
     if (want) {
@@ -1395,7 +1399,10 @@ async function syncWakeLock() {
       const l = wakeLock; wakeLock = null;
       await l.release();
     }
-  } catch { wakeLock = null; }
+  } catch {
+    wakeLock = null;
+    if (want) { wakeRefused = true; flashToast("This browser won't keep the screen on"); }
+  }
   wakeBusy = false;
 }
 
@@ -1412,6 +1419,7 @@ function stopTimer() {
 
 function startWorkoutSession() {
   if (state.day === "rest") return;
+  wakeRefused = false;
   state.session = {
     cycle: state.cycle,
     step: state.step,
@@ -1428,6 +1436,7 @@ function startWorkoutSession() {
 function togglePauseSession() {
   const s = state.session;
   if (!s) return;
+  wakeRefused = false;
   if (s.pausedAt) {
     s.pausedMs = (s.pausedMs || 0) + (Date.now() - s.pausedAt);
     s.pausedAt = null;
@@ -1449,6 +1458,7 @@ function cancelWorkoutSession() {
 }
 
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) wakeRefused = false;
   paintClocks();
 });
 
@@ -1492,7 +1502,7 @@ function renderHeaderAndStepper() {
     return `<i class="${cls}"></i>`;
   }).join("");
 
-  $("steps-grid").innerHTML = STEPS.map(st => {
+  $("steps-grid").innerHTML = STEPS.slice(firstStep).map(st => {
     const done = doneDaysFor(st.id);
     const complete = done.size === 3;
     return `
@@ -1638,7 +1648,7 @@ function saveWorkout(finishLive) {
     const tmpl = mainTemplateRows(spec, workKg, !!S.dl, state.max[P.main.lift]);
     const sets = getExerciseSets(P.main.id, tmpl);
     const logged = sets.map((s, idx) => {
-      if (!s.done) return null;
+      if (!s.done || !(parseInt(s.reps || (tmpl[idx] || {}).reps, 10) > 0)) return null;
       const t = tmpl[idx] || { ...(tmpl[0] || {}), tag: "" };
       return {
         kg: s.kg || t.kg || String(workKg),
@@ -1660,7 +1670,7 @@ function saveWorkout(finishLive) {
     const prev = lastLogged(ex.id, true);
     const tmpl = exTemplateRows(ex, setsCount, prev, !!S.dl);
     const sets = getExerciseSets(ex.id, tmpl);
-    const logged = sets.filter(s => s.done).map(s => ({
+    const logged = sets.filter(s => s.done && parseInt(s.reps, 10) > 0).map(s => ({
       kg: s.kg || "",
       reps: s.reps || "",
       tag: s.tag || ""
@@ -1705,15 +1715,22 @@ function saveWorkout(finishLive) {
     volumeKg,
     items
   };
+  const prevHistory = state.history.slice();
+  const prevSession = state.session;
   if (idx >= 0) state.history[idx] = record;
   else state.history.push(record);
 
-  if (finishLive && isViewingActiveSession()) {
-    state.session = null;
-    stopTimer();
-  }
+  const endSession = finishLive && isViewingActiveSession();
+  if (endSession) state.session = null;
 
-  save();
+  if (!save()) {
+    state.history = prevHistory;
+    state.session = prevSession;
+    renderSheet();
+    alert("The workout was NOT saved: this phone refused to store it (storage full or blocked).\n\nYour sets are still on the page. Free some space or download a backup, then tap Finish again.");
+    return;
+  }
+  if (endSession) stopTimer();
   renderHeaderAndStepper();
   renderSheet();
   if (!$("history-drawer").classList.contains("hidden")) renderHistory();
@@ -2004,6 +2021,16 @@ function renderSheet() {
           const cleaned = inp.dataset.sf === "kg" ? cleanDec(inp.value) : inp.value.replace(/[^0-9]/g, "");
           if (cleaned !== inp.value) inp.value = cleaned;
           sets[idx][inp.dataset.sf] = cleaned;
+          // A ticked set whose reps were cleared is no longer done
+          if (sets[idx].done && !(parseInt(sets[idx].reps, 10) > 0)) {
+            sets[idx].done = false;
+            tr.classList.remove("done");
+            tr.querySelector("[data-sf='done']").setAttribute("aria-pressed", "false");
+            flashToast("Set unchecked: it has no reps");
+            saveExerciseSets(exId, sets);
+            updateProgressUI(sets);
+            return;
+          }
           saveExerciseSets(exId, sets);
           updateDockButtons();
         });
@@ -2161,7 +2188,7 @@ function renderExerciseProgress() {
     <ul class="ex-runs">
       ${runs.slice(0, 8).map(({ h, it }) => `
         <li class="${isDeloadStep(h.step) ? "dl" : ""}">
-          <span>${esc(h.date.slice(5).split("-").reverse().join("."))}<small>C${h.cycle} ${esc(h.step)}</small></span>
+          <span>${esc(String(h.date).split("-").reverse().map((x, i) => i === 2 ? x.slice(2) : x).join("."))}<small>C${h.cycle} ${esc(h.step)}</small></span>
           <span class="run-sum">${esc(it.summary || formatSetsSummary(it.sets))}</span>
         </li>`).join("")}
     </ul>`;
@@ -2173,8 +2200,11 @@ $("history-drawer").addEventListener("click", e => {
   if (h) {
     const id = Number(h.dataset.delHist);
     const s = state.history.find(x => x.id === id);
-    if (!s || !confirm(`Delete ${histTitle(s)} (${s.step}) from ${s.date}?\n\nThis can't be undone.`)) return;
+    if (!s || !confirm(`Delete ${histTitle(s)} (${s.step}) from ${s.date}?\n\nIt is removed from history and its ticks on that day are cleared. This can't be undone.`)) return;
     state.history = state.history.filter(x => x.id !== id);
+    const stepIdx = STEPS.findIndex(st => st.short === s.step);
+    const isLive = state.session && state.session.cycle === s.cycle && state.session.step === stepIdx && state.session.day === s.dayKey;
+    if (stepIdx >= 0 && s.dayKey && !isLive) delete state.drafts[`c${s.cycle}-s${stepIdx}-${s.dayKey}`];
     save(); renderHeaderAndStepper(); renderHistory(); renderSheet();
     return;
   }
@@ -2298,13 +2328,21 @@ function validBackup(p) {
   if (p.cycle !== undefined && !(Number.isInteger(p.cycle) && p.cycle >= 1)) return false;
   if (p.step !== undefined && !(Number.isInteger(p.step) && p.step >= 0 && p.step < STEPS.length)) return false;
   if (p.day !== undefined && !DAY_ORDER.includes(p.day)) return false;
-  if (p.history !== undefined && !(Array.isArray(p.history) && p.history.every(h => h && typeof h === "object" && Array.isArray(h.items)))) return false;
-  if (p.milestones !== undefined && !Array.isArray(p.milestones)) return false;
+  if (!Array.isArray(p.history) || !p.history.every(h => h && typeof h === "object" && Array.isArray(h.items) &&
+      typeof h.date === "string" && typeof h.step === "string" && Number.isInteger(h.cycle))) return false;
+  if (!Array.isArray(p.milestones)) return false;
   if (p.drafts !== undefined && (typeof p.drafts !== "object" || p.drafts === null || Array.isArray(p.drafts))) return false;
+  if (p.session != null && !(typeof p.session === "object" && Number.isInteger(p.session.step) && p.session.step >= 0 &&
+      p.session.step < STEPS.length && DAY_ORDER.includes(p.session.day) && typeof p.session.startedAt === "number")) return false;
   return true;
 }
 function loadBackup(parsed, okMsg) {
-  if (!validBackup(parsed)) { $("sync-toast").textContent = "That backup is damaged or not from this app. Nothing was changed."; return; }
+  if (!validBackup(parsed)) { $("sync-toast").textContent = "That backup is damaged, incomplete or not from this app. Nothing was changed."; return; }
+  const have = state.history.length, incoming = parsed.history.length;
+  if (!confirm(`Replace the data on this phone with the backup?\n\nThis phone: ${have} workout${have === 1 ? "" : "s"}\nBackup: ${incoming} workout${incoming === 1 ? "" : "s"}`)) {
+    $("sync-toast").textContent = "Nothing was changed.";
+    return;
+  }
   const before = state;
   state = Object.assign(defaultState(), parsed);
   if (!save()) { state = before; $("sync-toast").textContent = "Could not save the backup on this phone. Nothing was changed."; return; }
@@ -2320,8 +2358,10 @@ function renderAll() {
 function syncUI() {
   ["squat", "bench", "dead"].forEach(k => $("m-" + k).value = state.max[k]);
   syncPlateToggle();
+  syncAutoRestBtn();
   applyTheme();
   renderAll();
+  syncWakeLock();
 }
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
@@ -2415,7 +2455,9 @@ function syncAutoRestBtn() {
   a.setAttribute("aria-pressed", String(!!state.keepAwake));
   a.textContent = state.keepAwake ? "Screen on ✓" : "Screen on";
 }
+if (!("wakeLock" in navigator)) $("awake-btn").classList.add("hidden");
 $("awake-btn").addEventListener("click", () => {
+  wakeRefused = false;
   state.keepAwake = !state.keepAwake;
   save();
   syncAutoRestBtn();
