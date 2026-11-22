@@ -1035,6 +1035,16 @@ const fmt = n => String(n).replace(",", ".");
 const parseNum = v => parseFloat(String(v || "").trim().replace(",", "."));
 const cleanDec = v => String(v || "").replace(",", ".").replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+// Runs a change and stores it. If the phone refuses the write, the change is undone and you are told.
+function commitChange(mutate) {
+  const snapshot = JSON.stringify(state);
+  mutate();
+  if (save()) return true;
+  state = Object.assign(defaultState(), JSON.parse(snapshot));
+  syncUI();
+  alert("Nothing was changed: this phone refused to store it (storage full or blocked).");
+  return false;
+}
 const save = () => {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
   catch { flashToast("Could not save on this phone (storage full or blocked)"); return false; }
@@ -1108,23 +1118,25 @@ function finishCycle(addWeight) {
     ? "Start the next cycle with heavier maxes?\n\n• Squat +5 kg\n• Bench +2.5 kg\n• Deadlift +5 kg\n\nOnly do this if every heavy 4A set was clean with at least 1 rep in reserve."
     : "Repeat the cycle with the same maxes?\n\nNo weight is added. You start again at 1A (Legs).";
   if (!confirm(msg)) return;
-  state.cycle += 1;
-  if (addWeight) {
-    state.max.squat = round25(state.max.squat + 5);
-    state.max.bench = round25(state.max.bench + 2.5);
-    state.max.dead = round25(state.max.dead + 5);
-  }
-  state.milestones.push({
-    label: `Start C${state.cycle}`,
-    date: todayISO(),
-    squat: state.max.squat,
-    bench: state.max.bench,
-    dead: state.max.dead
+  const ok = commitChange(() => {
+    state.cycle += 1;
+    if (addWeight) {
+      state.max.squat = round25(state.max.squat + 5);
+      state.max.bench = round25(state.max.bench + 2.5);
+      state.max.dead = round25(state.max.dead + 5);
+    }
+    state.milestones.push({
+      label: `Start C${state.cycle}`,
+      date: todayISO(),
+      squat: state.max.squat,
+      bench: state.max.bench,
+      dead: state.max.dead
+    });
+    state.step = 1;
+    state.day = "legs";
   });
-  state.step = 1;
-  state.day = "legs";
+  if (!ok) return;
   ["squat", "bench", "dead"].forEach(k => $("m-" + k).value = state.max[k]);
-  save();
   renderAll();
   $("max-toast").textContent = addWeight ? `Cycle ${state.cycle} ready, weights went up!` : `Cycle ${state.cycle} ready, same maxes.`;
   setTimeout(() => { $("max-toast").textContent = ""; }, 4000);
@@ -1268,17 +1280,16 @@ function warmups(workKg, isDl, lift) {
 // Unified battery-friendly ticker (Rest timer + Active workout stopwatch)
 let timerEnd = 0, tickId = null, timerFlash = false, flashId = null;
 
-// iOS only lets audio start from a tap. Every tap during a workout (✓, rest presets) wakes the
-// context; it goes back to sleep right after the beep, so it is idle between rests.
+// iOS only lets audio start from a tap. Every rest timer is started by a tap (✓ or a preset),
+// so the audio wakes there and sleeps again after the beep or when the timer is stopped.
 let audioCtx = null;
-function unlockAudio() {
-  if (!state.session && audioCtx) return;
+function wakeAudio() {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   } catch { audioCtx = null; }
 }
-document.addEventListener("pointerdown", unlockAudio, { passive: true });
+function sleepAudio() { if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {}); }
 function beep() {
   try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch {}
   if (!audioCtx) return;
@@ -1393,8 +1404,11 @@ async function syncWakeLock() {
   wakeBusy = true;
   try {
     if (want) {
-      wakeLock = await navigator.wakeLock.request("screen");
-      wakeLock.addEventListener("release", () => { wakeLock = null; });
+      const l = await navigator.wakeLock.request("screen");
+      l.addEventListener("release", () => { if (wakeLock === l) wakeLock = null; });
+      wakeLock = l;
+      const stillWanted = !!(state.keepAwake && state.session && !state.session.pausedAt && !document.hidden);
+      if (!stillWanted) { wakeLock = null; await l.release(); }
     } else {
       const l = wakeLock; wakeLock = null;
       await l.release();
@@ -1407,11 +1421,13 @@ async function syncWakeLock() {
 }
 
 function startTimer(sec) {
+  wakeAudio();
   timerEnd = Date.now() + sec * 1000;
   timerFlash = false; clearTimeout(flashId);
   paintClocks();
 }
 function stopTimer() {
+  sleepAudio();
   timerEnd = 0;
   timerFlash = false; clearTimeout(flashId);
   paintClocks();
@@ -1457,8 +1473,23 @@ function cancelWorkoutSession() {
   return true;
 }
 
+// Another tab (or this app reopened elsewhere) changed the data: take the stored copy
+// instead of later overwriting it with this tab's older one
+function adoptStoredState() {
+  let raw;
+  try { raw = localStorage.getItem(STORE_KEY); } catch { return; }
+  if (!raw || raw === JSON.stringify(state)) return;
+  try {
+    const p = JSON.parse(raw);
+    if (!validBackup(p)) return;
+    state = Object.assign(defaultState(), p);
+    syncUI();
+  } catch {}
+}
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) adoptStoredState(); });
+
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) wakeRefused = false;
+  if (!document.hidden) { wakeRefused = false; adoptStoredState(); }
   paintClocks();
 });
 
@@ -2201,11 +2232,14 @@ $("history-drawer").addEventListener("click", e => {
     const id = Number(h.dataset.delHist);
     const s = state.history.find(x => x.id === id);
     if (!s || !confirm(`Delete ${histTitle(s)} (${s.step}) from ${s.date}?\n\nIt is removed from history and its ticks on that day are cleared. This can't be undone.`)) return;
-    state.history = state.history.filter(x => x.id !== id);
-    const stepIdx = STEPS.findIndex(st => st.short === s.step);
-    const isLive = state.session && state.session.cycle === s.cycle && state.session.step === stepIdx && state.session.day === s.dayKey;
-    if (stepIdx >= 0 && s.dayKey && !isLive) delete state.drafts[`c${s.cycle}-s${stepIdx}-${s.dayKey}`];
-    save(); renderHeaderAndStepper(); renderHistory(); renderSheet();
+    const ok = commitChange(() => {
+      state.history = state.history.filter(x => x.id !== id);
+      const stepIdx = STEPS.findIndex(st => st.short === s.step);
+      const isLive = state.session && state.session.cycle === s.cycle && state.session.step === stepIdx && state.session.day === s.dayKey;
+      if (stepIdx >= 0 && s.dayKey && !isLive) delete state.drafts[`c${s.cycle}-s${stepIdx}-${s.dayKey}`];
+    });
+    if (!ok) return;
+    renderHeaderAndStepper(); renderHistory(); renderSheet();
     return;
   }
   const m = e.target.closest("[data-del-ms]");
@@ -2213,8 +2247,8 @@ $("history-drawer").addEventListener("click", e => {
     const i = Number(m.dataset.delMs);
     const ms = state.milestones[i];
     if (!ms || !confirm(`Delete the max entry "${ms.label}" from ${ms.date}?`)) return;
-    state.milestones.splice(i, 1);
-    save(); renderHistory();
+    if (!commitChange(() => { state.milestones.splice(i, 1); })) return;
+    renderHistory();
   }
 });
 
@@ -2265,17 +2299,18 @@ $("add-ms-btn").addEventListener("click", () => {
   const bp = parseNum($("ms-bp").value) || 0;
   const dl = parseNum($("ms-dl").value) || 0;
   if (!sq && !bp && !dl) return;
-  state.milestones.push({ label, date, squat: sq, bench: bp, dead: dl });
-  state.milestones.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const ok = commitChange(() => {
+    state.milestones.push({ label, date, squat: sq, bench: bp, dead: dl });
+    state.milestones.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  });
+  if (!ok) return;
   $("ms-date").value = ""; $("ms-sq").value = ""; $("ms-bp").value = ""; $("ms-dl").value = "";
-  save();
   renderHistory();
 });
 
 $("clear-hist-btn").addEventListener("click", () => {
   if (!state.history.length || !confirm("Delete all saved workouts?")) return;
-  state.history = [];
-  save();
+  if (!commitChange(() => { state.history = []; })) return;
   renderHeaderAndStepper();
   renderHistory();
   renderSheet();
@@ -2328,11 +2363,18 @@ function validBackup(p) {
   if (p.cycle !== undefined && !(Number.isInteger(p.cycle) && p.cycle >= 1)) return false;
   if (p.step !== undefined && !(Number.isInteger(p.step) && p.step >= 0 && p.step < STEPS.length)) return false;
   if (p.day !== undefined && !DAY_ORDER.includes(p.day)) return false;
-  if (!Array.isArray(p.history) || !p.history.every(h => h && typeof h === "object" && Array.isArray(h.items) &&
+  const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const okSet = st => isObj(st) && ["kg", "reps", "tag"].every(f => st[f] === undefined || typeof st[f] === "string" || typeof st[f] === "number");
+  const okItem = it => isObj(it) && typeof it.id === "string" && typeof it.name === "string" &&
+    (it.sets === undefined || (Array.isArray(it.sets) && it.sets.every(okSet)));
+  if (!Array.isArray(p.history) || !p.history.every(h => isObj(h) && Array.isArray(h.items) && h.items.every(okItem) &&
       typeof h.date === "string" && typeof h.step === "string" && Number.isInteger(h.cycle))) return false;
-  if (!Array.isArray(p.milestones)) return false;
-  if (p.drafts !== undefined && (typeof p.drafts !== "object" || p.drafts === null || Array.isArray(p.drafts))) return false;
-  if (p.session != null && !(typeof p.session === "object" && Number.isInteger(p.session.step) && p.session.step >= 0 &&
+  const okMax = v => v === undefined || (typeof v === "number" && v >= 0 && v <= 500);
+  if (!Array.isArray(p.milestones) || !p.milestones.every(m => isObj(m) && typeof m.date === "string" &&
+      (m.label === undefined || typeof m.label === "string") && okMax(m.squat) && okMax(m.bench) && okMax(m.dead))) return false;
+  if (p.drafts !== undefined && !(isObj(p.drafts) && Object.values(p.drafts).every(d => isObj(d) &&
+      Object.values(d).every(ex => isObj(ex) && Array.isArray(ex.sets) && ex.sets.every(okSet))))) return false;
+  if (p.session != null && !(typeof p.session === "object" && Number.isInteger(p.session.cycle) && Number.isInteger(p.session.step) && p.session.step >= 0 &&
       p.session.step < STEPS.length && DAY_ORDER.includes(p.session.day) && typeof p.session.startedAt === "number")) return false;
   return true;
 }
