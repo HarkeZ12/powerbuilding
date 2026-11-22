@@ -445,6 +445,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .hist-meta { font-size: 0.8rem; color: var(--muted); margin: 0 0 5px; font-weight: 600; }
 .hist-ul { margin: 0; padding-left: 16px; font-size: 0.85rem; color: var(--muted); }
 .hist-ul strong { color: var(--ink); }
+.hist-section { display: flex; flex-direction: column; gap: 8px; }
+.hist-h { font-size: .95rem; }
+.hist-note { font-size: .82rem; color: var(--muted); }
+.ms-list { display: flex; flex-direction: column; gap: 6px; }
+.ms-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--bg); font-size: .88rem; }
+.ms-row span { font-variant-numeric: tabular-nums; }
+.ms-row b { font-weight: 700; }
+.del-btn { min-height: 40px; padding: 0 12px; border: none; border-radius: 8px; background: transparent; color: var(--danger); font-size: .84rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+.hist-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+.ex-pick { height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; }
+.ex-best { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--day) 12%, var(--surface)); }
+.ex-best small { color: var(--muted); font-size: .82rem; font-weight: 600; }
+.ex-best b { font-size: 1.5rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; }
+.ex-runs { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ex-runs li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: .88rem; }
+.ex-runs li small { display: block; color: var(--muted); font-size: .76rem; }
+.ex-runs li.dl { opacity: .7; }
+.ex-runs .run-sum { font-weight: 700; font-variant-numeric: tabular-nums; align-self: center; }
 
 /* ---------- Guide & backup ---------- */
 details.accordion { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 16px; }
@@ -645,8 +663,10 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
     </div>
     <div class="stats-row" id="stats-row"></div>
     <div class="chart-wrap" id="max-chart"></div>
-    <div style="display:flex;flex-direction:column;gap:6px">
-      <span style="font-size:0.8rem;font-weight:700;color:var(--muted)">Add past max entry (e.g. when your bench was 60 kg — sorted by date)</span>
+    <div class="hist-section">
+      <strong class="hist-h">Max entries</strong>
+      <div class="ms-list" id="ms-list"></div>
+      <span class="hist-note">Add a past max (for example when your bench was 60 kg). Entries are sorted by date.</span>
       <div class="milestone-form">
         <input type="date" id="ms-date" aria-label="Date">
         <input type="text" id="ms-sq" inputmode="decimal" autocomplete="off" placeholder="Squat">
@@ -655,8 +675,13 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
         <button type="button" class="btn dark" id="add-ms-btn">Add</button>
       </div>
     </div>
+    <div class="hist-section">
+      <strong class="hist-h">Progress by exercise</strong>
+      <select class="ex-pick" id="ex-pick" aria-label="Exercise"></select>
+      <div id="ex-progress"></div>
+    </div>
     <div class="drawer-head" style="margin-top:4px">
-      <strong style="font-size:0.88rem">Saved workouts</strong>
+      <strong class="hist-h">Saved workouts</strong>
       <button type="button" class="btn" id="clear-hist-btn">Clear history</button>
     </div>
     <div class="hist-list" id="hist-list"></div>
@@ -745,6 +770,7 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
   <div class="dock-inner">
     <div class="rest-pop hidden" id="rest-pop" aria-label="Rest timer presets">
       <button type="button" class="t-pill auto" id="auto-rest-btn" aria-pressed="true" title="Auto-start rest timer when you check a set ✓">Auto ✓</button>
+      <button type="button" class="t-pill auto" id="awake-btn" aria-pressed="true" title="Keep the screen on during a workout">Screen on ✓</button>
       <button type="button" class="t-pill" data-sec="60">1:00</button>
       <button type="button" class="t-pill" data-sec="90">1:30</button>
       <button type="button" class="t-pill" data-sec="120">2:00</button>
@@ -985,7 +1011,8 @@ function defaultState() {
     autoRest: true,
     fatigue: "off", // "off" | "afterB" | "all": extra rest day
     minPlate: 2.5, // smallest plate per side (2.5 -> 5 kg bar steps, 1.25 -> 2.5 kg bar steps)
-    theme: ""
+    theme: "",
+    keepAwake: true // keep the screen on while a workout is running (not while paused)
   };
 }
 
@@ -1349,8 +1376,28 @@ function paintClocks() {
   }
 
   ensureTicker();
+  syncWakeLock();
 }
 function paintTimer() { paintClocks(); }
+
+// Screen stays on only while a workout is running and the app is visible
+let wakeLock = null, wakeBusy = false;
+async function syncWakeLock() {
+  if (!("wakeLock" in navigator) || wakeBusy) return;
+  const want = !!(state.keepAwake && state.session && !state.session.pausedAt && !document.hidden);
+  if (want === !!wakeLock) return;
+  wakeBusy = true;
+  try {
+    if (want) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } else {
+      const l = wakeLock; wakeLock = null;
+      await l.release();
+    }
+  } catch { wakeLock = null; }
+  wakeBusy = false;
+}
 
 function startTimer(sec) {
   timerEnd = Date.now() + sec * 1000;
@@ -2029,6 +2076,8 @@ function renderHistory() {
   `;
 
   renderChart();
+  renderMilestoneList();
+  renderExerciseProgress();
 
   const list = $("hist-list");
   if (!state.history.length) {
@@ -2052,9 +2101,92 @@ function renderHistory() {
           return `<li><strong>${esc(it.name)}</strong>: ${esc(text)}</li>`;
         }).join("")}
       </ul>
+      <div class="hist-foot"><button type="button" class="del-btn" data-del-hist="${s.id}">Delete</button></div>
     </div>`;
   }).join("");
 }
+
+function histTitle(s) {
+  return isDeloadStep(s.step) ? String(s.day).replace(" — Strength", " — Deload") : String(s.day);
+}
+
+// Max entries, each removable
+function renderMilestoneList() {
+  const ms = [...state.milestones].map((m, i) => ({ m, i })).sort((a, b) => (a.m.date || "").localeCompare(b.m.date || ""));
+  $("ms-list").innerHTML = ms.length
+    ? ms.map(({ m, i }) => `
+      <div class="ms-row">
+        <span><b>${esc(m.label)}</b> · ${esc(m.date || "")}<br>${[m.squat, m.bench, m.dead].map(v => v ? fmt(v) : "–").join(" / ")} kg</span>
+        <button type="button" class="del-btn" data-del-ms="${i}">Delete</button>
+      </div>`).join("")
+    : `<span class="hist-note">No max entries yet.</span>`;
+}
+
+// Every logged run of one exercise, newest first
+function exerciseRuns(exId) {
+  const runs = [];
+  state.history.forEach(h => {
+    const it = h.items.find(x => x.id === exId);
+    if (it) runs.push({ h, it });
+  });
+  return runs.sort((a, b) => (b.h.date || "").localeCompare(a.h.date || "") || b.h.id - a.h.id);
+}
+function bestSet(runs) {
+  let best = null;
+  runs.forEach(({ h, it }) => (it.sets || []).forEach(st => {
+    const kg = parseNum(st.kg), reps = parseInt(st.reps, 10);
+    if (!(reps > 0)) return;
+    const k = Number.isFinite(kg) ? kg : 0;
+    if (!best || k > best.kg || (k === best.kg && reps > best.reps)) best = { kg: k, reps, date: h.date };
+  }));
+  return best;
+}
+let pickedExercise = "";
+function renderExerciseProgress() {
+  const seen = new Map();
+  [...state.history].reverse().forEach(h => h.items.forEach(it => { if (!seen.has(it.id)) seen.set(it.id, it.name); }));
+  const pick = $("ex-pick");
+  if (!seen.size) {
+    pick.classList.add("hidden");
+    $("ex-progress").innerHTML = `<span class="hist-note">Save a workout to see your progress per exercise.</span>`;
+    return;
+  }
+  pick.classList.remove("hidden");
+  if (!seen.has(pickedExercise)) pickedExercise = seen.keys().next().value;
+  pick.innerHTML = [...seen].sort((a, b) => a[1].localeCompare(b[1])).map(([id, name]) => `<option value="${esc(id)}"${id === pickedExercise ? " selected" : ""}>${esc(name)}</option>`).join("");
+  const runs = exerciseRuns(pickedExercise);
+  const best = bestSet(runs.filter(r => !isDeloadStep(r.h.step))) || bestSet(runs);
+  $("ex-progress").innerHTML = `
+    ${best ? `<div class="ex-best"><small>Best set${runs.every(r => isDeloadStep(r.h.step)) ? " (deload only)" : ""}<br>${esc(best.date)}</small><b>${best.kg ? `${fmt(best.kg)} kg × ${best.reps}` : `${best.reps} reps`}</b></div>` : ""}
+    <ul class="ex-runs">
+      ${runs.slice(0, 8).map(({ h, it }) => `
+        <li class="${isDeloadStep(h.step) ? "dl" : ""}">
+          <span>${esc(h.date.slice(5).split("-").reverse().join("."))}<small>C${h.cycle} ${esc(h.step)}</small></span>
+          <span class="run-sum">${esc(it.summary || formatSetsSummary(it.sets))}</span>
+        </li>`).join("")}
+    </ul>`;
+}
+$("ex-pick").addEventListener("change", e => { pickedExercise = e.target.value; renderExerciseProgress(); });
+
+$("history-drawer").addEventListener("click", e => {
+  const h = e.target.closest("[data-del-hist]");
+  if (h) {
+    const id = Number(h.dataset.delHist);
+    const s = state.history.find(x => x.id === id);
+    if (!s || !confirm(`Delete ${histTitle(s)} (${s.step}) from ${s.date}?\n\nThis can't be undone.`)) return;
+    state.history = state.history.filter(x => x.id !== id);
+    save(); renderHeaderAndStepper(); renderHistory(); renderSheet();
+    return;
+  }
+  const m = e.target.closest("[data-del-ms]");
+  if (m) {
+    const i = Number(m.dataset.delMs);
+    const ms = state.milestones[i];
+    if (!ms || !confirm(`Delete the max entry "${ms.label}" from ${ms.date}?`)) return;
+    state.milestones.splice(i, 1);
+    save(); renderHistory();
+  }
+});
 
 function renderChart() {
   const pts = (state.milestones.length ? [...state.milestones] : [{ label: "Now", date: todayISO(), squat: state.max.squat, bench: state.max.bench, dead: state.max.dead }])
@@ -2279,7 +2411,17 @@ function syncAutoRestBtn() {
   if (!b) return;
   b.setAttribute("aria-pressed", String(!!state.autoRest));
   b.textContent = state.autoRest ? "Auto ✓" : "Auto";
+  const a = $("awake-btn");
+  a.setAttribute("aria-pressed", String(!!state.keepAwake));
+  a.textContent = state.keepAwake ? "Screen on ✓" : "Screen on";
 }
+$("awake-btn").addEventListener("click", () => {
+  state.keepAwake = !state.keepAwake;
+  save();
+  syncAutoRestBtn();
+  syncWakeLock();
+  flashToast(state.keepAwake ? "Screen stays on during workouts" : "Screen can turn off during workouts");
+});
 $("rest-menu-btn").addEventListener("click", e => {
   e.stopPropagation();
   setRestPopOpen($("rest-pop").classList.contains("hidden"));
