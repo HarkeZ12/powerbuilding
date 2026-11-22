@@ -1,4 +1,4 @@
-const CACHE = "pb-app-v7";
+const CACHE = "pb-app-v8";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
