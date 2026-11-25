@@ -1,4 +1,4 @@
-const CACHE = "pb-app-v10";
+const CACHE = "pb-app-v12";
 const FONT_CACHE = "pb-fonts-v1";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

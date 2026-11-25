@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#15171a" id="theme-color">
+<meta name="theme-color" content="#0a0f22" id="theme-color">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,53 +18,110 @@
 <style>
 /* Tokens: competition-plate colours for the days (10 kg green, 25 kg red, 20 kg blue, 15 kg yellow) */
 :root {
-  --bg: #e6e7e9;
-  --surface: #f8f8f7;
-  --surface-2: #dcdee2;
-  --ink: #14161a;
-  --muted: #5b626c;
-  --line: #d0d3d8;
+  --bg: #e8ebf8;
+  --paper: #e8ebf8;
+  --surface: #f7f8fe;
+  --surface-2: #dfe3f3;
+  --ink: #10162e;
+  --muted: #4c5675;
+  --line: #cfd4ea;
+  --glass: rgba(255, 255, 255, .56);
+  --glass2: rgba(255, 255, 255, .34);
+  --glass-w1: rgba(255, 255, 255, .78);
+  --glass-w2: rgba(255, 255, 255, .62);
+  --glass-strong: rgba(255, 255, 255, .84);
+  --edge: rgba(255, 255, 255, .75);
+  --edge-soft: rgba(40, 50, 110, .10);
+  --card: var(--glass-w1);
+  --card-line: rgba(40, 50, 110, .12);
+  --shine: rgba(255, 255, 255, .85);
+  --shadow: 0 24px 60px -30px rgba(30, 30, 90, .45);
+  --card-inset: rgba(255, 255, 255, .46);
+  --orb1-mix: 50%;
+  --orb2: rgba(56, 182, 255, .50);
+  --orb3: rgba(255, 150, 110, .45);
+  --orb4: rgba(124, 92, 255, .40);
   --legs: #127d48;
   --push: #c42f39;
   --pull: #1f5ec2;
-  --rest: #5b626c;
-  --deload: #a07400;
+  --rest: #4c5675;
+  --deload: #e9a800;
   --on-day: #ffffff;
   --danger: #c42f39;
   --day: var(--legs);
   --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --narrow: 72%;
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --deload-ink: #8a5f00;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15171a;
-    --surface: #1e2125;
-    --surface-2: #292d32;
-    --ink: #ecebe6;
-    --muted: #979da6;
-    --line: #2f343a;
+    --bg: #0a0f22;
+    --paper: #0a0f22;
+    --surface: #161c38;
+    --surface-2: #222a4c;
+    --ink: #eef1fb;
+    --muted: #a4adca;
+    --line: #2a3358;
+    --glass: rgba(20, 25, 52, .52);
+    --glass2: rgba(20, 25, 52, .30);
+    --glass-w1: rgba(22, 28, 58, .80);
+    --glass-w2: rgba(22, 28, 58, .68);
+    --glass-strong: rgba(24, 30, 62, .88);
+    --edge: rgba(255, 255, 255, .13);
+    --edge-soft: rgba(255, 255, 255, .06);
+    --card: var(--glass-w1);
+    --card-line: rgba(255, 255, 255, .11);
+    --shine: rgba(255, 255, 255, .16);
+    --shadow: 0 30px 70px -30px rgba(0, 0, 0, .8);
+    --card-inset: rgba(8, 12, 30, .38);
+    --orb1-mix: 42%;
+    --orb2: rgba(30, 150, 255, .32);
+    --orb3: rgba(255, 110, 140, .24);
+    --orb4: rgba(110, 80, 255, .38);
     --legs: #36c47c;
     --push: #f2565e;
     --pull: #5e95f6;
-    --rest: #979da6;
+    --rest: #a4adca;
     --deload: #f2c230;
+    --deload-ink: #f2c230;
     --on-day: #0e1012;
     --danger: #f2565e;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #15171a;
-  --surface: #1e2125;
-  --surface-2: #292d32;
-  --ink: #ecebe6;
-  --muted: #979da6;
-  --line: #2f343a;
+  --bg: #0a0f22;
+  --paper: #0a0f22;
+  --surface: #161c38;
+  --surface-2: #222a4c;
+  --ink: #eef1fb;
+  --muted: #a4adca;
+  --line: #2a3358;
+  --glass: rgba(20, 25, 52, .52);
+  --glass2: rgba(20, 25, 52, .30);
+  --glass-w1: rgba(22, 28, 58, .80);
+  --glass-w2: rgba(22, 28, 58, .68);
+  --glass-strong: rgba(24, 30, 62, .88);
+  --edge: rgba(255, 255, 255, .13);
+  --edge-soft: rgba(255, 255, 255, .06);
+  --card: var(--glass-w1);
+  --card-line: rgba(255, 255, 255, .11);
+  --shine: rgba(255, 255, 255, .16);
+  --shadow: 0 30px 70px -30px rgba(0, 0, 0, .8);
+  --card-inset: rgba(8, 12, 30, .38);
+  --orb1-mix: 42%;
+  --orb2: rgba(30, 150, 255, .32);
+  --orb3: rgba(255, 110, 140, .24);
+  --orb4: rgba(110, 80, 255, .38);
   --legs: #36c47c;
   --push: #f2565e;
   --pull: #5e95f6;
-  --rest: #979da6;
+  --rest: #a4adca;
   --deload: #f2c230;
+  --deload-ink: #f2c230;
   --on-day: #0e1012;
   --danger: #f2565e;
   color-scheme: dark;
@@ -112,7 +169,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
   gap: 8px;
   min-height: 48px;
   padding: 6px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
@@ -122,24 +179,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
   text-align: left;
   font-variant-numeric: tabular-nums;
 }
-.pill-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.pill-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .pill-btn .pill-label { color: var(--muted); font-weight: 500; }
 .pill-stack { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .pill-stack .pill-label { font-size: .78rem; }
 .pill-btn .pill-val, .pill-btn .streak-fire { white-space: nowrap; }
-.pill-btn[aria-expanded="true"] .pill-label { color: var(--bg); opacity: .7; }
+.pill-btn[aria-expanded="true"] .pill-label { color: var(--paper); opacity: .7; }
 .pill-btn .pill-val { font-weight: 800; font-stretch: var(--narrow); font-size: 1.12rem; letter-spacing: .01em; }
 .streak-fire { font-weight: 800; font-stretch: var(--narrow); font-size: 1.12rem; color: var(--muted); }
 .streak-fire.lit { color: #e8741e; }
-.pill-btn[aria-expanded="true"] .streak-fire { color: var(--bg); }
+.pill-btn[aria-expanded="true"] .streak-fire { color: var(--paper); }
 
 .icon-pill {
   width: 44px; height: 44px; padding: 0;
-  border-radius: 12px; border: 1px solid var(--line);
+  border-radius: var(--r-md); border: 1px solid var(--line);
   background: var(--surface); color: var(--ink);
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
 }
 .icon-pill svg { width: 18px; height: 18px; }
+.ic { width: 1.1em; height: 1.1em; flex-shrink: 0; vertical-align: -0.18em; }
 
 /* ---------- Two views: menu (home) and workout ---------- */
 body[data-view="home"] .topbar,
@@ -151,12 +209,12 @@ body[data-view="workout"] .home,
 body[data-view="workout"] .stepper-card,
 body[data-view="workout"] .header-actions,
 body[data-view="workout"] .drawer,
-body[data-view="workout"] .accordion { display: none !important; }
+body[data-view="workout"] .drawer { display: none !important; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .back-btn {
   display: inline-flex; align-items: center; gap: 4px;
-  min-height: 44px; padding: 0 14px 0 8px; border-radius: 12px;
+  min-height: 44px; padding: 0 14px 0 8px; border-radius: var(--r-md);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   font-size: 0.95rem; font-weight: 700; cursor: pointer;
 }
@@ -168,7 +226,7 @@ body[data-view="workout"] .accordion { display: none !important; }
   --c: var(--legs);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--r-lg);
   padding: 18px 18px 16px;
   display: flex; flex-direction: column; gap: 12px;
   position: relative; overflow: hidden;
@@ -181,6 +239,7 @@ body[data-view="workout"] .accordion { display: none !important; }
 }
 .next-label.live { color: var(--c); }
 .next-label.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.next-label.live.paused { color: var(--deload-ink); }
 .next-day {
   margin: 0; font-size: 3.6rem; font-weight: 800; font-stretch: var(--narrow);
   letter-spacing: -0.02em; line-height: .85; color: var(--c);
@@ -189,7 +248,7 @@ body[data-view="workout"] .accordion { display: none !important; }
 .next-sub strong { color: var(--ink); }
 .next-main {
   display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 12px;
-  background: var(--bg); border-radius: 14px; padding: 12px 14px;
+  background: var(--bg); border-radius: var(--r-md); padding: 12px 14px;
 }
 .next-main .nm-name { font-size: 0.9rem; font-weight: 700; }
 .next-main .nm-kg {
@@ -210,7 +269,7 @@ body[data-view="workout"] .accordion { display: none !important; }
 
 .home-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .hd-btn {
-  min-height: 52px; padding: 6px 4px; border-radius: 12px;
+  min-height: 52px; padding: 6px 4px; border-radius: var(--r-md);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font-size: 1rem; font-weight: 800; font-stretch: var(--narrow);
@@ -228,7 +287,7 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .drawer {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -240,7 +299,7 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .max-field {
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 10px 12px;
   display: flex; flex-direction: column; gap: 2px;
 }
@@ -256,7 +315,7 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .stepper-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 12px 14px 14px;
   display: flex; flex-direction: column; gap: 0;
 }
@@ -268,9 +327,9 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .stepper-toggle-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .stepper-pill {
   font-size: 1.15rem; font-weight: 800; font-stretch: var(--narrow);
-  min-width: 44px; height: 34px; padding: 0 8px; border-radius: 8px;
+  min-width: 44px; height: 34px; padding: 0 8px; border-radius: var(--r-sm);
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--ink); color: var(--bg);
+  background: var(--ink); color: var(--paper);
 }
 .stepper-pill.is-dl { background: var(--deload); color: #161200; }
 .stepper-label { font-size: 0.95rem; font-weight: 700; display: flex; flex-direction: column; line-height: 1.2; }
@@ -285,15 +344,15 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .steps-body { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .step-btn {
-  height: 58px; padding: 4px 2px; border-radius: 10px;
+  height: 58px; padding: 4px 2px; border-radius: var(--r-md);
   border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
 .step-btn .s-main { font-size: 1.05rem; font-weight: 800; font-stretch: var(--narrow); line-height: 1; }
 .step-btn .s-sub { font-size: 0.66rem; color: var(--muted); line-height: 1; }
-.step-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.step-btn[aria-pressed="true"] .s-sub { color: var(--bg); opacity: .75; }
-.step-btn.is-dl .s-main { color: var(--deload); }
+.step-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.step-btn[aria-pressed="true"] .s-sub { color: var(--paper); opacity: .75; }
+.step-btn.is-dl .s-main { color: var(--deload-ink); }
 .step-btn.is-dl[aria-pressed="true"] { background: var(--deload); border-color: var(--deload); color: #161200; }
 .step-btn.is-dl[aria-pressed="true"] .s-main, .step-btn.is-dl[aria-pressed="true"] .s-sub { color: #161200; }
 .step-prog { display: flex; gap: 2px; margin-top: 2px; }
@@ -302,14 +361,18 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .step-btn[aria-pressed="true"] .step-prog i { background: color-mix(in srgb, currentColor 30%, transparent); }
 .step-btn[aria-pressed="true"] .step-prog i.on { background: currentColor; }
 .step-btn.complete:not([aria-pressed="true"]) { border-color: color-mix(in srgb, var(--legs) 45%, var(--line)); }
-.step-btn.complete .s-main::after { content: " ✓"; }
+.step-btn.complete .s-main::after {
+  content: ""; display: inline-block; width: .62em; height: .62em; margin-left: 3px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .step-btn.complete:not([aria-pressed="true"]) .s-main::after { color: var(--legs); }
 .stepper-note { margin: 0; font-size: 0.85rem; color: var(--muted); }
 
 /* ---------- Day tabs ---------- */
-.days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 14px; }
+.days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface-2); padding: 4px; border-radius: var(--r-md); }
 .day-btn {
-  height: 48px; border: none; border-radius: 10px; background: transparent; color: var(--muted);
+  height: 48px; border: none; border-radius: var(--r-md); background: transparent; color: var(--muted);
   font-size: 1.1rem; font-weight: 800; font-stretch: var(--narrow); letter-spacing: .01em; cursor: pointer;
 }
 .day-btn[data-day="legs"] { --c: var(--legs); }
@@ -330,34 +393,48 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .sheet-head p { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
 .head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .badge {
-  padding: 4px 10px; border-radius: 8px; font-size: 0.9rem; font-weight: 800; font-stretch: var(--narrow);
+  padding: 4px 10px; border-radius: var(--r-sm); font-size: 0.9rem; font-weight: 800; font-stretch: var(--narrow);
   background: var(--surface-2); color: var(--ink); white-space: nowrap;
 }
 .badge.dl { background: var(--deload); color: #161200; }
 
-/* Today's checklist */
-.today { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 6px; display: flex; flex-direction: column; }
+/* Today's collapsible checklist */
+.today { display: flex; flex-direction: column; gap: 4px; }
+.today-toggle {
+  display: grid; grid-template-columns: 24px 1fr auto 18px; align-items: center; gap: 10px;
+  min-height: 44px; padding: 6px 12px; border: 1px solid var(--card-line); border-radius: var(--r-md);
+  background: var(--card); color: var(--ink); text-align: left; cursor: pointer; font-size: 0.9rem; font-weight: 700;
+}
+.today-toggle .today-sub { color: var(--muted); font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.today-toggle .row-chev { justify-self: end; }
+.today-toggle[aria-expanded="true"] .row-chev { transform: rotate(90deg); }
+.today-toggle.part .today-mark { border-color: var(--day); background: conic-gradient(var(--day) calc(var(--p) * 1%), transparent 0); }
+.today-toggle.all .today-mark { border-color: var(--day); background: var(--day); color: var(--on-day); }
+.today-list {
+  display: flex; flex-direction: column; padding: 4px; border-radius: var(--r-md);
+  border: 1px solid var(--card-line); background: var(--card);
+}
 .today-row {
-  display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px;
-  min-height: 42px; padding: 4px 10px; border: none; border-radius: 10px; background: transparent;
-  text-align: left; cursor: pointer; font-size: 0.92rem; font-weight: 600;
+  display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px;
+  min-height: 40px; padding: 4px 8px; border: none; border-radius: var(--r-sm); background: transparent;
+  text-align: left; cursor: pointer; font-size: 0.9rem; font-weight: 600;
 }
 .today-row:active { background: var(--surface-2); }
 .today-mark {
-  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line);
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line);
   display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 800;
 }
 .today-row.part .today-mark { border-color: var(--day); background: conic-gradient(var(--day) calc(var(--p) * 1%), transparent 0); }
 .today-row.all .today-mark { border-color: var(--day); background: var(--day); color: var(--on-day); }
 .today-row.all .today-name { color: var(--muted); }
-.today-count { font-size: 0.9rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.today-count { font-size: 0.88rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .today-row.main .today-name { font-weight: 800; }
 
 /* Hero main lift */
 .hero {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   padding: 16px;
   display: flex; flex-direction: column; gap: 14px;
   position: relative; overflow: hidden;
@@ -378,14 +455,14 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .hero.done .hero-kg { opacity: .45; }
 
 .rir-pill {
-  display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700;
+  display: inline-block; padding: 2px 8px; border-radius: var(--r-sm); font-size: 0.76rem; font-weight: 700;
   background: var(--surface-2); color: var(--muted); white-space: nowrap;
 }
 .rir-pill.accent { background: color-mix(in srgb, var(--day) 16%, var(--surface)); color: var(--day); }
 
 /* Barbell, drawn end-on like a loaded sleeve */
 .bar-box {
-  background: var(--bg); border-radius: 12px; padding: 12px 14px;
+  background: var(--bg); border-radius: var(--r-md); padding: 12px 14px;
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
 }
 .bar-visual { display: flex; align-items: center; }
@@ -408,20 +485,61 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .p125 { height: 22px; background: linear-gradient(#eef0f3, #a9b0ba); color: #15171b; }
 .bar-caption { font-size: 0.86rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .bar-caption b { display: block; color: var(--ink); font-size: 1.3rem; font-weight: 800; font-stretch: var(--narrow); }
+.bar-caption .bar-mode { display: block; font-size: 0.75rem; font-weight: 700; color: var(--day); margin-bottom: 1px; }
+.bar-box.is-alt { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--day) 55%, var(--line)); cursor: pointer; }
 
 .warmup-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
 .warmup-strip strong { color: var(--ink); margin-right: 2px; font-weight: 700; }
 .w-chip {
-  padding: 4px 9px; border-radius: 8px; background: var(--bg); color: var(--ink);
-  font-weight: 700; font-variant-numeric: tabular-nums;
+  min-height: 32px; padding: 4px 10px; border-radius: var(--r-sm); border: 1px solid var(--card-line);
+  background: var(--card-inset); color: var(--ink); font-size: 0.84rem;
+  font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.w-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--day) 18%, var(--surface));
+  border-color: var(--day); color: var(--day);
 }
 .backoff-strip {
-  padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); font-size: 0.88rem;
-  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: var(--r-md); border: 1px dashed var(--line); font-size: 0.88rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer;
+}
+.backoff-strip[aria-pressed="true"] {
+  border-style: solid; border-color: var(--day); background: color-mix(in srgb, var(--day) 12%, transparent);
 }
 
+/* Exercise notes (machine seat, pin, grip) */
+.note-slot { display: flex; flex-direction: column; gap: 6px; }
+.note-trigger {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 5px;
+  min-height: 28px; padding: 2px 8px; border-radius: var(--r-sm); border: 1px dashed var(--card-line);
+  background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left;
+}
+.note-trigger.has-note {
+  border-style: solid; border-color: var(--card-line); background: var(--card-inset); color: var(--ink);
+  padding: 4px 10px; max-width: 100%;
+}
+.note-trigger .ic { width: 13px; height: 13px; color: var(--muted); flex-shrink: 0; }
+.note-trigger.has-note .ic { color: var(--day); }
+.note-edit { display: flex; gap: 6px; align-items: center; }
+.note-in {
+  flex: 1; min-width: 0; height: 38px; padding: 0 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--day); background: var(--surface); color: var(--ink); font-size: 16px;
+}
+.note-save-btn, .note-cancel-btn {
+  height: 38px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 0.82rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+}
+.note-save-btn { background: var(--day); border-color: var(--day); color: var(--on-day); }
+
+@keyframes pulseRow {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--day) 55%, transparent); }
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--day) 55%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.pulse-next { animation: pulseRow .9s ease-out; border-radius: var(--r-md); }
+
 /* Accessories */
-.ex-list { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.ex-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; }
 .ex-card { padding: 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
 .ex-card:last-child { border-bottom: none; }
 .ex-card.done { background: color-mix(in srgb, var(--day) 5%, var(--surface)); }
@@ -434,7 +552,7 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .ex-tip { font-size: 0.84rem; color: var(--muted); }
 .ex-prev { font-size: 0.82rem; font-weight: 600; color: var(--day); }
 .ex-prog-badge {
-  font-size: 0.85rem; font-weight: 800; font-stretch: var(--narrow); padding: 3px 9px; border-radius: 8px;
+  font-size: 0.85rem; font-weight: 800; font-stretch: var(--narrow); padding: 3px 9px; border-radius: var(--r-sm);
   background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .ex-prog-badge.all { background: var(--day); color: var(--on-day); }
@@ -454,14 +572,14 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .set-row.done td:first-child { color: var(--day); }
 .set-row.is-bo td:first-child { color: var(--day); font-size: .85rem; }
 .set-in {
-  width: 100%; height: 44px; border: 1px solid transparent; border-radius: 9px; background: transparent;
+  width: 100%; height: 44px; border: 1px solid transparent; border-radius: var(--r-sm); background: transparent;
   color: var(--ink); font-size: 1.25rem; font-weight: 800; font-stretch: var(--narrow);
   font-variant-numeric: tabular-nums; text-align: center; padding: 0 6px;
 }
 .set-in::placeholder { color: var(--muted); font-weight: 600; opacity: .6; }
 .set-in:focus { outline: none; background: var(--surface); border-color: var(--day); }
 .set-done-btn {
-  width: 48px; height: 44px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface);
+  width: 48px; height: 44px; border-radius: var(--r-md); border: 2px solid var(--line); background: var(--surface);
   color: var(--muted); font-size: 1.1rem; font-weight: 800; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
 }
@@ -469,62 +587,62 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 
 .set-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .set-add-btn {
-  min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px dashed var(--line);
+  min-height: 40px; padding: 0 14px; border-radius: var(--r-md); border: 1px dashed var(--line);
   background: transparent; color: var(--muted); font-size: 0.86rem; font-weight: 600; cursor: pointer;
 }
 .set-add-btn[data-act="rem-set"] { border: none; padding: 0 6px; opacity: .8; }
 
 /* Rest day */
-.rest-content { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.rest-content { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .rest-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.rest-item { padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 0.88rem; color: var(--muted); }
+.rest-item { padding: 12px 14px; border-radius: var(--r-md); background: var(--bg); font-size: 0.88rem; color: var(--muted); }
 .rest-item strong { display: block; color: var(--ink); margin-bottom: 2px; }
-.rest-summary { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--bg); }
+.rest-summary { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--r-md); background: var(--bg); }
 .rest-summary strong { font-size: 1.05rem; }
 .rest-days { display: flex; gap: 6px; flex-wrap: wrap; }
-.rest-days .rd { padding: 4px 10px; border-radius: 8px; font-size: .86rem; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.rest-days .rd { padding: 4px 10px; border-radius: var(--r-sm); font-size: .86rem; font-weight: 700; background: var(--surface-2); color: var(--muted); }
 .rest-days .rd.on { background: color-mix(in srgb, var(--legs) 18%, var(--surface)); color: var(--legs); }
 .rest-summary .next { font-size: .88rem; color: var(--muted); }
 .rest-summary .next b { color: var(--ink); }
-.extra-rest { font-size: .88rem; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--deload) 18%, var(--surface)); color: var(--ink); }
-.fatigue-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); }
+.extra-rest { font-size: .88rem; padding: 8px 10px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--deload) 18%, var(--surface)); color: var(--ink); }
+.fatigue-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--line); }
 .fatigue-box > div:first-child { display: flex; flex-direction: column; font-size: .85rem; color: var(--muted); }
 .fatigue-box strong { font-size: .95rem; color: var(--ink); }
-.seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 10px; background: var(--surface-2); flex-wrap: wrap; }
-.seg-btn { border: none; background: transparent; color: var(--muted); font: inherit; font-size: .84rem; font-weight: 700; min-height: 38px; padding: 0 12px; border-radius: 8px; cursor: pointer; }
+.seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: var(--r-md); background: var(--surface-2); flex-wrap: wrap; }
+.seg-btn { border: none; background: transparent; color: var(--muted); font: inherit; font-size: .84rem; font-weight: 700; min-height: 38px; padding: 0 12px; border-radius: var(--r-sm); cursor: pointer; }
 .seg-btn[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
 
 /* Sheet footer */
 .sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 2px; }
 .foot-hint { font-size: .86rem; color: var(--muted); }
 .primary-btn {
-  min-height: 48px; padding: 0 18px; border-radius: 12px; border: none;
+  min-height: 48px; padding: 0 18px; border-radius: var(--r-md); border: none;
   background: var(--day); color: var(--on-day); font-size: 1rem; font-weight: 800; cursor: pointer;
 }
 .toast { font-size: 0.85rem; font-weight: 600; color: var(--legs); }
 
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .btn {
-  min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line);
+  min-height: 44px; padding: 0 14px; border-radius: var(--r-md); border: 1px solid var(--line);
   background: var(--surface); color: var(--ink); font-size: 0.88rem; font-weight: 600; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
-.btn.dark { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 /* ---------- History ---------- */
 .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stat-box { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+.stat-box { background: var(--bg); border-radius: var(--r-md); padding: 10px 12px; }
 .stat-box small { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .stat-box strong { font-size: 1.6rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; }
 .chart-wrap { width: 100%; overflow-x: auto; }
 .chart-wrap svg { width: 100%; height: auto; display: block; }
 .milestone-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; }
 .milestone-form input {
-  height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line);
+  height: 44px; padding: 0 10px; border-radius: var(--r-md); border: 1px solid var(--line);
   background: var(--bg); color: var(--ink); font-size: 16px; min-width: 0;
 }
 .hist-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
-.hist-item { padding: 12px; border-radius: 12px; background: var(--bg); }
+.hist-item { padding: 12px; border-radius: var(--r-md); background: var(--bg); }
 .hist-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.9rem; }
 .hist-meta { font-size: 0.8rem; color: var(--muted); margin: 0 0 5px; font-weight: 600; }
 .hist-ul { margin: 0; padding-left: 16px; font-size: 0.85rem; color: var(--muted); }
@@ -533,40 +651,31 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .hist-h { font-size: .95rem; }
 .hist-note { font-size: .82rem; color: var(--muted); }
 .ms-list { display: flex; flex-direction: column; gap: 6px; }
-.ms-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--bg); font-size: .88rem; }
+.ms-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: var(--r-md); background: var(--bg); font-size: .88rem; }
 .ms-row span { font-variant-numeric: tabular-nums; }
 .ms-row b { font-weight: 700; }
-.del-btn { min-height: 40px; padding: 0 12px; border: none; border-radius: 8px; background: transparent; color: var(--danger); font-size: .84rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+.del-btn { min-height: 40px; padding: 0 12px; border: none; border-radius: var(--r-sm); background: transparent; color: var(--danger); font-size: .84rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 .hist-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
-.ex-pick { height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; }
-.ex-best { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--day) 12%, var(--surface)); }
+.ex-pick { height: 48px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; }
+.ex-best { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--day) 12%, var(--surface)); }
 .ex-best small { color: var(--muted); font-size: .82rem; font-weight: 600; }
 .ex-best b { font-size: 1.5rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; }
 .ex-runs { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.ex-runs li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: .88rem; }
+.ex-runs li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 8px 12px; border-radius: var(--r-md); background: var(--bg); font-size: .88rem; }
 .ex-runs li small { display: block; color: var(--muted); font-size: .76rem; }
 .ex-runs li.dl { opacity: .7; }
 .ex-runs .run-sum { font-weight: 700; font-variant-numeric: tabular-nums; align-self: center; }
 
 /* ---------- Guide & backup ---------- */
-details.accordion { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 16px; }
-details.accordion summary {
-  cursor: pointer; font-weight: 700; font-size: 0.95rem; list-style: none; min-height: 48px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-details.accordion summary::-webkit-details-marker { display: none; }
-details.accordion summary::after { content: "Show"; font-size: 0.84rem; font-weight: 600; color: var(--muted); }
-details.accordion[open] summary::after { content: "Hide"; }
-.acc-body { padding: 12px 0 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
 .rules-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.rule-card { padding: 12px; border-radius: 12px; background: var(--bg); }
+.rule-card { padding: 12px; border-radius: var(--r-md); background: var(--bg); }
 .rule-card h3 { margin: 0 0 4px; font-size: 0.92rem; font-weight: 700; }
 .rule-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
 .sync-area {
-  width: 100%; min-height: 60px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  width: 100%; min-height: 60px; padding: 8px 10px; border-radius: var(--r-md); border: 1px solid var(--line);
   background: var(--bg); color: var(--ink); font-size: 16px; resize: vertical;
 }
-.cycle-end { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--bg); }
+.cycle-end { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--r-md); background: var(--bg); }
 .cycle-end strong { font-size: .95rem; }
 .cycle-end p { margin: 0; font-size: .86rem; color: var(--muted); }
 .cycle-end p b { color: var(--ink); }
@@ -586,43 +695,46 @@ details.accordion[open] summary::after { content: "Hide"; }
 .sess-clock { font-size: 1.55rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; color: var(--ink); }
 .sess-tag { font-size: 0.76rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .sess-btn {
-  width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+  width: 44px; height: 44px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg);
   color: var(--ink); font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .dock-rest-btn {
-  height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+  height: 44px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg);
   color: var(--ink); font-size: 0.86rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
 }
-.dock-rest-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.dock-rest-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .dock-timer {
-  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 12px; border-radius: 12px;
-  background: color-mix(in srgb, var(--day) 14%, var(--surface));
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 12px; border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--day) 14%, var(--surface)); cursor: pointer;
 }
 .dock-timer-label { font-size: .78rem; font-weight: 600; color: var(--muted); }
 .timer-val { font-size: 1.4rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; color: var(--ink); }
 .timer-val.running { color: var(--day); }
 .timer-val.done { color: var(--legs); }
 .t-pill {
-  min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+  min-height: 40px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg);
   color: var(--ink); font-size: 0.86rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;
 }
 .t-pill.stop { background: transparent; border: none; color: var(--muted); min-height: 36px; }
 .t-pill.auto[aria-pressed="true"] { background: color-mix(in srgb, var(--day) 16%, var(--surface)); border-color: color-mix(in srgb, var(--day) 45%, var(--line)); color: var(--day); }
 .rest-pop {
   position: absolute; bottom: calc(100% + 12px); left: 0; right: 0;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px;
   box-shadow: 0 8px 28px rgba(0,0,0,.25); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; z-index: 30;
 }
 .dock-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .dock .primary-btn { min-height: 52px; padding: 0 18px; font-size: 1.02rem; white-space: nowrap; }
 .dock.idle .dock-actions { flex: 1; }
 .dock.idle #save-btn { flex: 1; }
-.dock .toast {
-  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
-  background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 10px;
-  font-size: .86rem; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2);
+.float-toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+  background: var(--ink); color: var(--paper); padding: 9px 15px; border-radius: var(--r-md);
+  font-size: .86rem; font-weight: 600; white-space: nowrap; max-width: calc(100vw - 32px);
+  overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none;
 }
-.dock .toast:empty { display: none; }
+body[data-view="workout"] .float-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.float-toast:empty { display: none; }
 
 /* ---------- Finish sheet ---------- */
 dialog.finish {
@@ -638,16 +750,16 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
 .finish-top h2 { margin: 0; font-size: 2rem; font-weight: 800; font-stretch: var(--narrow); line-height: 1; }
 .text-danger { border: none; background: transparent; color: var(--danger); font-size: .86rem; font-weight: 700; padding: 8px 0 8px 12px; cursor: pointer; }
 .finish-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.finish-stats div { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+.finish-stats div { background: var(--bg); border-radius: var(--r-md); padding: 10px 12px; }
 .finish-stats small { display: block; font-size: .78rem; color: var(--muted); font-weight: 600; }
 .finish-stats b { font-size: 1.5rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; }
-.finish-missing { border-radius: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--deload) 16%, var(--surface)); display: flex; flex-direction: column; gap: 6px; }
+.finish-missing { border-radius: var(--r-md); padding: 12px 14px; background: color-mix(in srgb, var(--deload) 16%, var(--surface)); display: flex; flex-direction: column; gap: 6px; }
 .finish-missing strong { font-size: .95rem; }
 .finish-missing ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .finish-missing li { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
 .finish-missing li span { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .finish-ok { font-size: .92rem; color: var(--muted); margin: 0; }
-.finish-warn { font-size: .92rem; margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.finish-warn { font-size: .92rem; margin: 0; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line)); }
 #finish-missing { display: flex; flex-direction: column; gap: 10px; }
 .finish-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .finish-actions .primary-btn, .finish-actions .btn { min-height: 54px; width: 100%; font-size: 1rem; }
@@ -665,7 +777,7 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
 }
 @media (max-width: 340px) {
   .sess-tag { display: none; }
-  .dock-timer .t-pill.stop { display: none; }
+  .dock-timer .t-pill.stop { padding: 0 5px; font-size: 0.78rem; }
 }
 @media (max-width: 380px) {
   .hero-kg { font-size: 4.4rem; }
@@ -676,6 +788,124 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
   .milestone-form { grid-template-columns: 1.3fr 1fr 1fr 1fr auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* ---------- Glass theme (same material as the course quizzes) ---------- */
+/* Static colour orbs behind frosted panels. Blur only on the menu; the workout screen
+   uses the same glass without blur so long sessions with the screen on stay cheap. */
+body[data-view="home"] { --glow: var(--next, var(--day)); }
+body[data-view="workout"] { --glow: var(--day); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(42vmax 42vmax at 8% 6%, color-mix(in srgb, var(--glow) var(--orb1-mix), transparent), transparent 70%),
+    radial-gradient(40vmax 40vmax at 96% 18%, var(--orb2), transparent 70%),
+    radial-gradient(46vmax 46vmax at 82% 96%, var(--orb3), transparent 70%),
+    radial-gradient(36vmax 36vmax at 18% 88%, var(--orb4), transparent 70%),
+    var(--paper);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body { background: var(--paper); }
+
+/* Panels: inner boxes that used the page colour become a soft inset of the glass */
+.next-card, .hero, .ex-list, .header-actions, .drawer, .rest-content, .dock, dialog.finish, .today-list { --bg: var(--card-inset); }
+.next-card, .header-actions, .drawer, .icon-pill, .back-btn, .hero, .ex-list, .rest-content, .days, .today-toggle, .today-list {
+  background: linear-gradient(145deg, var(--glass-w1), var(--glass-w2));
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge-soft), var(--shadow);
+}
+body[data-view="home"] :is(.next-card, .header-actions, .drawer, .icon-pill) {
+  background: linear-gradient(145deg, var(--glass), var(--glass2));
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+}
+.next-card { border-radius: 24px; box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge-soft), 0 24px 60px -28px color-mix(in srgb, var(--c) 60%, rgba(20, 20, 60, .5)); }
+.days { padding: 4px; box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge-soft); }
+.dock {
+  background: color-mix(in srgb, var(--surface) 94%, transparent); border-top: 1px solid var(--edge);
+  box-shadow: inset 0 1px 0 var(--shine), 0 -18px 40px -24px rgba(20, 20, 60, .35);
+}
+dialog.finish { background: var(--glass-strong); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border-top: 1px solid var(--edge); }
+.hd-btn { background: var(--card-inset); border: 1px solid var(--edge-soft); }
+.stepper-card { background: transparent; border: none; padding: 4px 2px 0; }
+.today-row { padding: 4px 8px; }
+.ex-card.done { background: color-mix(in srgb, var(--day) 8%, transparent); }
+.set-row td { background: var(--card-inset); }
+.round-track i { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+
+/* Battery saver and reduced transparency: same look, no blur */
+:root[data-battery-saver="true"] body[data-view="home"] :is(.next-card, .header-actions, .drawer, .icon-pill),
+:root[data-battery-saver="true"] dialog.finish {
+  background: linear-gradient(145deg, var(--glass-w1), var(--glass-w2)); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root[data-battery-saver="true"] body::after,
+body[data-view="workout"]::after { display: none; }
+@media (prefers-reduced-transparency: reduce) {
+  body[data-view="home"] :is(.next-card, .header-actions, .drawer, .icon-pill), dialog.finish {
+    background: var(--glass-strong); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-view="home"] :is(.next-card, .header-actions, .drawer, .icon-pill) { background: linear-gradient(145deg, var(--glass-w1), var(--glass-w2)); }
+}
+
+/* Header */
+.title-actions { display: flex; gap: 8px; }
+.icon-pill[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* Section rhythm on the menu */
+.home-days { gap: 8px; }
+.hd-btn { background: var(--card-inset); border: none; min-height: 54px; }
+.hd-btn small { display: inline-flex; align-items: center; gap: 3px; }
+.hd-btn small .ic { width: 11px; height: 11px; stroke-width: 3; }
+.hd-btn.next { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
+.stepper-card { background: transparent; border: none; padding: 4px 2px 0; }
+
+/* History + Maxes: one grouped list */
+.header-actions { display: flex; flex-direction: column; gap: 0; border-radius: var(--r-lg); padding: 0 4px; }
+.header-actions .pill-btn {
+  display: grid; grid-template-columns: 36px 1fr auto 18px; align-items: center; gap: 10px;
+  min-height: 62px; padding: 8px 10px; border: none; border-radius: 0; background: transparent; color: var(--ink);
+}
+.header-actions .pill-btn + .pill-btn { border-top: 1px solid var(--card-line); }
+.header-actions .pill-btn[aria-expanded="true"] { background: transparent; color: var(--ink); }
+.header-actions .pill-btn[aria-expanded="true"] .pill-label { color: var(--muted); opacity: 1; }
+.header-actions .pill-btn[aria-expanded="true"] .streak-fire.lit { color: #e8741e; }
+#maxes-toggle .pill-stack { grid-column: 2 / 4; }
+.row-ic {
+  width: 36px; height: 36px; border-radius: var(--r-md); display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card-inset); color: var(--ink);
+}
+.row-ic .ic { width: 19px; height: 19px; }
+.row-chev { color: var(--muted); display: inline-flex; transition: transform .2s; }
+.row-chev .ic { width: 18px; height: 18px; }
+.pill-btn[aria-expanded="true"] .row-chev { transform: rotate(90deg); }
+.streak-fire { display: inline-flex; align-items: center; gap: 3px; }
+.streak-fire .ic { width: 17px; height: 17px; }
+.streak-fire.lit .ic { fill: color-mix(in srgb, currentColor 25%, transparent); }
+
+/* Exercise list on the next-workout card */
+.next-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; counter-reset: ex; }
+.next-list li {
+  display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline;
+  padding: 7px 0; font-size: 0.9rem; font-weight: 600; counter-increment: ex;
+}
+.next-list li + li { border-top: 1px solid var(--card-line); }
+.next-list li::before { content: counter(ex); font-size: 0.76rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.next-list .nl-sets { color: var(--muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Icons inside controls */
+.set-done-btn .ic { width: 22px; height: 22px; stroke-width: 3; }
+.today-mark .ic { width: 14px; height: 14px; stroke-width: 3.4; }
+.day-btn .tick { display: inline-flex; vertical-align: -1px; }
+.day-btn .tick .ic { width: 14px; height: 14px; stroke-width: 3.2; }
+.sess-btn .ic { width: 18px; height: 18px; fill: currentColor; stroke-width: 1; }
+.dock-rest-btn .ic { width: 18px; height: 18px; }
+.t-pill { display: inline-flex; align-items: center; gap: 5px; }
+.t-pill .ic { width: 15px; height: 15px; stroke-width: 2.6; }
+.rest-days .rd { display: inline-flex; align-items: center; gap: 4px; }
+.rest-days .rd .ic { width: 13px; height: 13px; stroke-width: 3; }
 </style>
 </head>
 <body data-view="home">
@@ -686,9 +916,74 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
         <h1>My Powerbuilding</h1>
         <p id="cycle-subtitle">Cycle 1</p>
       </div>
-      <button type="button" class="icon-pill" id="theme-btn" aria-label="Toggle theme" title="Toggle theme"></button>
+      <div class="title-actions">
+        <button type="button" class="icon-pill" id="settings-btn" aria-label="Program guide and backup" aria-expanded="false" title="Program guide and backup"></button>
+        <button type="button" class="icon-pill" id="theme-btn" aria-label="Toggle theme" title="Toggle theme"></button>
+      </div>
     </div>
   </header>
+
+  <!-- Settings: program guide & phone backup -->
+  <section class="drawer hidden" id="settings-drawer" aria-label="Program guide and backup">
+    <div class="drawer-head">
+      <strong>Program guide &amp; backup</strong>
+      <button type="button" class="btn" id="close-settings-btn">Close</button>
+    </div>
+    <div class="fatigue-box" style="border-style:solid">
+      <div>
+        <strong>Glass effect</strong>
+        <span>Frosted blur behind the menu panels. Battery saver keeps the look without the blur.</span>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Glass effect" id="glass-seg">
+        <button type="button" class="seg-btn" role="radio" data-saver="false" aria-checked="true">Glass</button>
+        <button type="button" class="seg-btn" role="radio" data-saver="true" aria-checked="false">Battery saver</button>
+      </div>
+    </div>
+      <div class="rules-list">
+        <div class="rule-card">
+          <h3>How the order works</h3>
+          <p>In each round you run <strong>Legs → Push → Pull → Rest</strong>, then move one step right (1A → 1B → 2A...).</p>
+        </div>
+        <div class="rule-card">
+          <h3>Why A and B rounds</h3>
+          <p><strong>A</strong> is strength (heavy compounds + deadlift). <strong>B</strong> is hypertrophy (paused squat &amp; bench, and no deadlift on Pull B so your lower back recovers).</p>
+        </div>
+        <div class="rule-card">
+          <h3>Set-by-set logging</h3>
+          <p>Every exercise has its own set table. Enter weight and reps and tap <strong>✓</strong> for each completed set (on the main lift, tapping <strong>✓</strong> auto-fills the target weight).</p>
+        </div>
+        <div class="rule-card">
+          <h3>Recovery &amp; progression</h3>
+          <p>Never take main lifts to failure (keep 2–3 RIR in blocks 1–3, 1–2 RIR in 4A peak). Your first pass with the starter deload is <strong>40 days</strong>, and every regular cycle (1A → DL) is <strong>36 days</strong> (~5 weeks). After the final Deload, open Maxes on the menu and finish the cycle.</p>
+        </div>
+        <div class="rule-card">
+          <h3>Accessory progression</h3>
+          <p>Use <strong>double progression</strong>: when you hit the top of the rep range on <strong>every</strong> set with clean form (e.g. 3×10 for 8–10), add weight next time and build back up from the bottom of the range.</p>
+        </div>
+        <div class="rule-card">
+          <h3>When to add weight (main lifts)</h3>
+          <p>Only if every heavy set in <strong>4A</strong> was clean with at least 1 rep in reserve. Grinding or form breaking down? Repeat the cycle with the same maxes. That is still progress.</p>
+        </div>
+        <div class="rule-card">
+          <h3>Feeling beat up?</h3>
+          <p>Signs: lifts stalling or dropping for 2+ weeks, bad sleep, achy elbows or shoulders, no drive to train. Turn on an <strong>extra rest day</strong> on the Rest tab (after B rounds or every round). Each extra day adds a little time to the cycle, nothing else changes.</p>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="export-btn">Download backup (.json)</button>
+        <label class="btn" style="cursor:pointer">
+          Load backup (.json)
+          <input type="file" id="import-in" accept=".json,application/json" style="display:none">
+        </label>
+        <button type="button" class="btn" id="copy-code-btn">Copy transfer code</button>
+      </div>
+      <textarea class="sync-area" id="sync-area" placeholder="To transfer without a file: click 'Copy transfer code', or paste a code from another device here..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn dark" id="apply-code-btn">Apply code</button>
+        <span class="toast" id="sync-toast"></span>
+      </div>
+  </section>
 
   <!-- Workout view: back to the menu -->
   <div class="topbar" id="topbar">
@@ -723,11 +1018,15 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
 
   <div class="header-actions">
     <button type="button" class="pill-btn" id="history-toggle" aria-expanded="false">
+      <span class="row-ic" id="history-ic"></span>
       <span id="streak-pill">History</span>
       <span class="streak-fire" id="streak-fire"></span>
+      <span class="row-chev"></span>
     </button>
     <button type="button" class="pill-btn" id="maxes-toggle" aria-expanded="false">
-      <span class="pill-stack"><span class="pill-label">Maxes S / B / D</span><span class="pill-val" id="maxes-summary">130 / 120 / 170</span></span>
+      <span class="row-ic" id="maxes-ic"></span>
+      <span class="pill-stack"><span class="pill-label">Maxes · Squat / Bench / Deadlift</span><span class="pill-val" id="maxes-summary">130 / 120 / 170</span></span>
+      <span class="row-chev"></span>
     </button>
   </div>
 
@@ -814,63 +1113,13 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
   <!-- Workout Sheet -->
   <main class="sheet" id="sheet" aria-live="polite"></main>
 
-  <!-- Quiet Collapsible Rules & Backup -->
-  <details class="accordion">
-    <summary>Program guide &amp; phone backup</summary>
-    <div class="acc-body">
-      <div class="rules-list">
-        <div class="rule-card">
-          <h3>How the order works</h3>
-          <p>In each round you run <strong>Legs → Push → Pull → Rest</strong>, then move one step right (1A → 1B → 2A...).</p>
-        </div>
-        <div class="rule-card">
-          <h3>Why A and B rounds</h3>
-          <p><strong>A</strong> is strength (heavy compounds + deadlift). <strong>B</strong> is hypertrophy (paused squat &amp; bench, and no deadlift on Pull B so your lower back recovers).</p>
-        </div>
-        <div class="rule-card">
-          <h3>Set-by-set logging</h3>
-          <p>Every exercise has its own set table. Enter weight and reps and tap <strong>✓</strong> for each completed set (on the main lift, tapping <strong>✓</strong> auto-fills the target weight).</p>
-        </div>
-        <div class="rule-card">
-          <h3>Recovery &amp; progression</h3>
-          <p>Never take main lifts to failure (keep 2–3 RIR in blocks 1–3, 1–2 RIR in 4A peak). Your first pass with the starter deload is <strong>40 days</strong>, and every regular cycle (1A → DL) is <strong>36 days</strong> (~5 weeks). After the final Deload, open Maxes above and finish the cycle.</p>
-        </div>
-        <div class="rule-card">
-          <h3>Accessory progression</h3>
-          <p>Use <strong>double progression</strong>: when you hit the top of the rep range on <strong>every</strong> set with clean form (e.g. 3×10 for 8–10), add weight next time and build back up from the bottom of the range.</p>
-        </div>
-        <div class="rule-card">
-          <h3>When to add weight (main lifts)</h3>
-          <p>Only if every heavy set in <strong>4A</strong> was clean with at least 1 rep in reserve. Grinding or form breaking down? Repeat the cycle with the same maxes. That is still progress.</p>
-        </div>
-        <div class="rule-card">
-          <h3>Feeling beat up?</h3>
-          <p>Signs: lifts stalling or dropping for 2+ weeks, bad sleep, achy elbows or shoulders, no drive to train. Turn on an <strong>extra rest day</strong> on the Rest tab (after B rounds or every round). Each extra day adds a little time to the cycle, nothing else changes.</p>
-        </div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn" id="export-btn">Download backup (.json)</button>
-        <label class="btn" style="cursor:pointer">
-          Load backup (.json)
-          <input type="file" id="import-in" accept=".json,application/json" style="display:none">
-        </label>
-        <button type="button" class="btn" id="copy-code-btn">Copy transfer code</button>
-      </div>
-      <textarea class="sync-area" id="sync-area" placeholder="To transfer without a file: click 'Copy transfer code', or paste a code from another device here..."></textarea>
-      <div class="btn-row">
-        <button type="button" class="btn dark" id="apply-code-btn">Apply code</button>
-        <span class="toast" id="sync-toast"></span>
-      </div>
-    </div>
-  </details>
 </div>
 
 <div class="dock hidden" id="dock">
   <div class="dock-inner">
     <div class="rest-pop hidden" id="rest-pop" aria-label="Rest timer presets">
-      <button type="button" class="t-pill auto" id="auto-rest-btn" aria-pressed="true" title="Auto-start rest timer when you check a set ✓">Auto ✓</button>
-      <button type="button" class="t-pill auto" id="awake-btn" aria-pressed="true" title="Keep the screen on during a workout">Screen on ✓</button>
+      <button type="button" class="t-pill auto" id="auto-rest-btn" aria-pressed="true" title="Auto-start rest timer when you check a set">Auto</button>
+      <button type="button" class="t-pill auto" id="awake-btn" aria-pressed="true" title="Keep the screen on during a workout">Screen on</button>
       <button type="button" class="t-pill" data-sec="60">1:00</button>
       <button type="button" class="t-pill" data-sec="90">1:30</button>
       <button type="button" class="t-pill" data-sec="120">2:00</button>
@@ -882,20 +1131,20 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
         <span class="sess-row"><span class="live-dot"></span><span class="sess-tag" id="sess-tag" title="Return to active workout"></span></span>
         <span class="sess-clock" id="sess-clock">00:00</span>
       </div>
-      <button type="button" class="sess-btn" id="sess-pause" aria-label="Pause workout">⏸</button>
+      <button type="button" class="sess-btn" id="sess-pause" aria-label="Pause workout"></button>
     </div>
-    <button type="button" class="dock-rest-btn" id="rest-menu-btn" aria-expanded="false" aria-controls="rest-pop" title="Rest timer">⏱ Rest</button>
-    <div class="dock-timer hidden" id="dock-timer">
+    <button type="button" class="dock-rest-btn" id="rest-menu-btn" aria-expanded="false" aria-controls="rest-pop" title="Rest timer">Rest</button>
+    <div class="dock-timer hidden" id="dock-timer" title="Jump to next set">
       <span class="timer-val" id="dock-timer-val">0:00</span>
       <button type="button" class="t-pill stop" id="dock-stop" aria-label="Stop rest timer">Stop</button>
     </div>
-    <span class="toast" id="save-toast" aria-live="polite"></span>
     <div class="dock-actions">
       <button type="button" class="btn hidden" id="quick-save-btn">Save</button>
       <button type="button" class="primary-btn" id="save-btn">Start workout</button>
     </div>
   </div>
 </div>
+<div class="float-toast" id="save-toast" role="status" aria-live="polite"></div>
 
 <dialog class="finish" id="finish-dlg" aria-labelledby="finish-title">
   <div class="finish-body">
@@ -993,7 +1242,7 @@ const STEPS = [
   },
   {
     id: 9, short: "DL", sub: "End", title: "Final Deload", rot: "A", dl: true,
-    note: "4 days of light recovery. Once done, open Maxes above and choose whether to add weight for the next cycle.",
+    note: "4 days of light recovery. Once done, open Maxes on the menu and choose whether to add weight for the next cycle.",
     lifts: {
       squat: { sets: 3, reps: "5", pct: 0.60, rir: "3+" },
       bench: { sets: 3, reps: "5", pct: 0.60, rir: "3+" },
@@ -1111,7 +1360,9 @@ function defaultState() {
     autoRest: true,
     fatigue: "off", // "off" | "afterB" | "all": extra rest day
     minPlate: 2.5, // smallest plate per side (2.5 -> 5 kg bar steps, 1.25 -> 2.5 kg bar steps)
+    notes: {}, // { [exId]: "Seat 4, pin 6" }
     theme: "",
+    batterySaver: false, // true turns off the frosted blur
     keepAwake: true // keep the screen on while a workout is running (not while paused)
   };
 }
@@ -1124,6 +1375,19 @@ let state = (() => {
 })();
 
 const $ = id => document.getElementById(id);
+const IC = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  timer: '<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+  play: '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+  barbell: '<path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+  note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'
+};
+const ic = (name, cls = "") => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[name]}</svg>`;
 const round25 = kg => Math.max(20, Math.round(kg / 2.5) * 2.5);
 const barStep = () => (Number(state.minPlate) === 1.25 ? 2.5 : 5);
 const roundBar = kg => {
@@ -1156,17 +1420,24 @@ function storedMatchesState() {
 
 // Theme
 function applyTheme() {
+  document.documentElement.setAttribute("data-battery-saver", String(!!state.batterySaver));
+  document.querySelectorAll("#glass-seg .seg-btn").forEach(b => b.setAttribute("aria-checked", String(b.dataset.saver === String(!!state.batterySaver))));
   if (state.theme === "dark" || state.theme === "light") {
     document.documentElement.setAttribute("data-theme", state.theme);
   } else {
     document.documentElement.removeAttribute("data-theme");
   }
   const isDark = state.theme === "dark" || (!state.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  $("theme-color").setAttribute("content", isDark ? "#15171a" : "#e6e7e9");
+  $("theme-color").setAttribute("content", isDark ? "#0a0f22" : "#e8ebf8");
   $("theme-btn").innerHTML = isDark
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 }
+document.querySelectorAll("#glass-seg .seg-btn").forEach(b => b.addEventListener("click", () => {
+  state.batterySaver = b.dataset.saver === "true";
+  save();
+  applyTheme();
+}));
 $("theme-btn").addEventListener("click", () => {
   const isDark = state.theme === "dark" || (!state.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
   state.theme = isDark ? "light" : "dark";
@@ -1175,28 +1446,28 @@ $("theme-btn").addEventListener("click", () => {
 });
 
 // Drawers (mutually exclusive so page stays tidy)
+const DRAWERS = {
+  max: ["maxes-drawer", "maxes-toggle"],
+  history: ["history-drawer", "history-toggle"],
+  settings: ["settings-drawer", "settings-btn"]
+};
 function toggleDrawer(which) {
-  const maxD = $("maxes-drawer"), histD = $("history-drawer");
-  const maxB = $("maxes-toggle"), histB = $("history-toggle");
-  if (which === "max") {
-    const show = maxD.classList.contains("hidden");
-    maxD.classList.toggle("hidden", !show);
-    histD.classList.add("hidden");
-    maxB.setAttribute("aria-expanded", String(show));
-    histB.setAttribute("aria-expanded", "false");
-    if (show) maxD.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  } else {
-    const show = histD.classList.contains("hidden");
-    histD.classList.toggle("hidden", !show);
-    maxD.classList.add("hidden");
-    histB.setAttribute("aria-expanded", String(show));
-    maxB.setAttribute("aria-expanded", "false");
-    if (show) { renderHistory(); histD.scrollIntoView({ behavior: "smooth", block: "start" }); }
-  }
+  const [dId] = DRAWERS[which];
+  const show = $(dId).classList.contains("hidden");
+  Object.entries(DRAWERS).forEach(([k, [d, b]]) => {
+    const on = show && k === which;
+    $(d).classList.toggle("hidden", !on);
+    $(b).setAttribute("aria-expanded", String(on));
+  });
+  if (!show) return;
+  if (which === "history") renderHistory();
+  $(dId).scrollIntoView({ behavior: "smooth", block: which === "max" ? "nearest" : "start" });
 }
 $("maxes-toggle").addEventListener("click", () => toggleDrawer("max"));
 $("history-toggle").addEventListener("click", () => toggleDrawer("history"));
 $("close-history-btn").addEventListener("click", () => toggleDrawer("history"));
+$("settings-btn").addEventListener("click", () => toggleDrawer("settings"));
+$("close-settings-btn").addEventListener("click", () => toggleDrawer("settings"));
 
 // Maxes
 ["squat", "bench", "dead"].forEach(k => {
@@ -1260,7 +1531,7 @@ document.querySelectorAll("#min-plate-seg .seg-btn").forEach(b => {
     state.minPlate = Number(b.dataset.plate);
     save();
     syncPlateToggle();
-    renderSheet();
+    renderAll();
   });
 });
 
@@ -1347,21 +1618,21 @@ function calcPlates(totalKg) {
 function pCls(s) {
   return s === 25 ? "p25" : s === 20 ? "p20" : s === 15 ? "p15" : s === 10 ? "p10" : s === 5 ? "p5" : s === 2.5 ? "p25s" : "p125";
 }
-function barbellHTML(totalKg) {
+function barbellHTML(totalKg, modeLabel = "") {
   const p = calcPlates(totalKg);
   const side = Math.max(0, (totalKg - 20) / 2);
   const items = p.length
     ? p.map(s => `<span class="plate ${pCls(s)}">${fmt(s)}</span>`).join("")
     : `<span style="font-size:0.78rem;color:var(--muted);padding:0 6px">Empty bar</span>`;
   return `
-    <div class="bar-box">
+    <div class="bar-box${modeLabel ? " is-alt" : ""}"${modeLabel ? ' title="Tap to show working weight"' : ""}>
       <div class="bar-visual" aria-label="Plates per side: ${p.join(", ") || "empty bar"}">
         <div class="bar-shaft"></div>
         <div class="bar-collar"></div>
         <div class="bar-plates">${items}</div>
         <div class="bar-tip"></div>
       </div>
-      <span class="bar-caption"><b>${fmt(side)} kg</b>each side</span>
+      <span class="bar-caption">${modeLabel ? `<span class="bar-mode">${esc(modeLabel)}</span>` : ""}<b>${fmt(side)} kg</b>each side</span>
     </div>`;
 }
 function warmups(workKg, isDl, lift) {
@@ -1487,8 +1758,14 @@ function paintClocks() {
       const clockStr = formatClock(getSessionMs());
       $("sess-clock").textContent = clockStr;
       if ($("home-clock")) $("home-clock").textContent = clockStr;
+      const homeLbl = $("home-live-label");
+      if (homeLbl) {
+        homeLbl.classList.toggle("paused", !!s.pausedAt);
+        const st = $("home-live-state");
+        if (st) st.textContent = s.pausedAt ? "Paused" : "In progress";
+      }
       dockS.classList.toggle("paused", !!s.pausedAt);
-      $("sess-pause").textContent = s.pausedAt ? "▶" : "⏸";
+      $("sess-pause").innerHTML = ic(s.pausedAt ? "play" : "pause");
       $("sess-pause").setAttribute("aria-label", s.pausedAt ? "Resume workout" : "Pause workout");
       const same = isViewingActiveSession();
       $("sess-tag").textContent = same ? (s.pausedAt ? "Paused" : "Workout") : `${DAY_NAMES[s.day]} ${STEPS[s.step].short}`;
@@ -1552,7 +1829,7 @@ function startWorkoutSession() {
   };
   save();
   renderSheet();
-  flashToast("Workout started! Let's go 💪");
+  flashToast("Workout started. Let's go!");
 }
 
 function togglePauseSession() {
@@ -1629,9 +1906,9 @@ function renderHeaderAndStepper() {
   const streak = calcStreak();
   $("cycle-subtitle").textContent = `Cycle ${state.cycle}`;
   $("maxes-summary").textContent = `${fmt(state.max.squat)} / ${fmt(state.max.bench)} / ${fmt(state.max.dead)}`;
-  $("streak-pill").innerHTML = `<span class="pill-stack"><span class="pill-label">History</span><span class="pill-val">${state.history.length} workout${state.history.length === 1 ? "" : "s"}</span></span>`;
+  $("streak-pill").innerHTML = `<span class="pill-stack"><span class="pill-label">History &amp; progress</span><span class="pill-val">${state.history.length} workout${state.history.length === 1 ? "" : "s"}</span></span>`;
   $("streak-fire").className = `streak-fire${streak > 0 ? " lit" : ""}`;
-  $("streak-fire").textContent = `🔥 ${streak}`;
+  $("streak-fire").innerHTML = `${ic("flame")}${streak}`;
   $("streak-fire").title = `${streak} training days in a row (no gap longer than 4 days)`;
   const pill = $("step-pill");
   if (pill) {
@@ -1669,19 +1946,30 @@ $("stepper-toggle").addEventListener("click", () => {
   setStepperOpen($("steps-body").classList.contains("hidden"));
 });
 
+let todayOpen = false;
+let lastTickedExId = "";
+
 $("steps-grid").addEventListener("click", e => {
   const b = e.target.closest(".step-btn");
   if (!b) return;
   state.step = Number(b.dataset.step);
+  todayOpen = false;
   setStepperOpen(false);
   save(); renderAll();
 });
 
 document.querySelectorAll(".day-btn").forEach(btn => {
-  btn.addEventListener("click", () => { state.day = btn.dataset.day; save(); renderSheet(); });
+  btn.addEventListener("click", () => {
+    todayOpen = false;
+    state.day = btn.dataset.day;
+    save();
+    renderSheet();
+    renderHome();
+  });
 });
 
 function advanceDay() {
+  todayOpen = false;
   const idx = DAY_ORDER.indexOf(state.day);
   if (idx < DAY_ORDER.length - 1) {
     state.day = DAY_ORDER[idx + 1];
@@ -1698,30 +1986,38 @@ function advanceDay() {
 }
 
 // ---------- Menu (first screen) ----------
-let view = "home";
+let view = "home", pendingBack = false;
+let homePick = null; // day tapped in the menu's day row; the card shows it until you open a day
 function setView(v, fromPop) {
   const changed = view !== v;
+  if (changed) todayOpen = false;
   view = v;
   document.body.dataset.view = v;
   if (!fromPop) {
     const inWorkoutEntry = !!(history.state && history.state.pbView === "workout");
-    if (v === "workout" && !inWorkoutEntry) history.pushState({ pbView: "workout" }, "");
-    if (v === "home" && inWorkoutEntry) history.back();
+    if (v === "workout" && !inWorkoutEntry && !pendingBack) history.pushState({ pbView: "workout" }, "");
+    if (v === "home" && inWorkoutEntry && !pendingBack) { pendingBack = true; history.back(); }
   }
   if (v === "home") renderHome();
   if (changed) window.scrollTo(0, 0);
 }
 window.addEventListener("popstate", e => {
-  setView(e.state && e.state.pbView === "workout" ? "workout" : "home", true);
+  const wasPending = pendingBack;
+  pendingBack = false;
+  const target = e.state && e.state.pbView === "workout" ? "workout" : "home";
+  if (wasPending && view === "workout" && target === "home") {
+    history.pushState({ pbView: "workout" }, "");
+    return;
+  }
+  setView(target, true);
 });
 $("home-btn").addEventListener("click", () => setView("home"));
 
-// The day the menu offers: the running workout, else the selected day if it is not saved yet, else the first open day of this round
+// The day the menu offers: the running workout, else the first unfinished day of this round
 function upNext() {
-  if (state.session) return { step: state.session.step, day: state.session.day };
+  if (state.session) return { cycle: state.session.cycle, step: state.session.step, day: state.session.day };
   const done = doneDaysFor(state.step);
-  if (state.day !== "rest" && !done.has(state.day)) return { step: state.step, day: state.day };
-  return { step: state.step, day: ["legs", "push", "pull"].find(d => !done.has(d)) || "rest" };
+  return { cycle: state.cycle, step: state.step, day: ["legs", "push", "pull"].find(d => !done.has(d)) || "rest" };
 }
 
 function shortDate(iso) {
@@ -1729,11 +2025,14 @@ function shortDate(iso) {
   return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
-function openDay(step, day, start) {
+function openDay(step, day, start, cycle) {
   const s = state.session;
-  if (s && s.step === step && s.day === day) state.cycle = s.cycle;
+  if (cycle !== undefined) state.cycle = cycle;
+  else if (s && s.step === step && s.day === day) state.cycle = s.cycle;
   state.step = step;
   state.day = day;
+  todayOpen = false;
+  homePick = null;
   save();
   setView("workout");
   renderAll();
@@ -1741,9 +2040,16 @@ function openDay(step, day, start) {
 }
 
 function renderHome() {
-  const nx = upNext();
+  const auto = upNext();
+  const picked = homePick && !(auto.cycle === state.cycle && auto.step === state.step && auto.day === homePick);
+  const nx = picked ? { cycle: state.cycle, step: state.step, day: homePick } : auto;
   const S = STEPS[nx.step];
-  const live = !!state.session;
+  const sess = state.session;
+  const live = !!(sess && sess.cycle === nx.cycle && sess.step === nx.step && sess.day === nx.day);
+  const paused = !!(live && sess.pausedAt);
+  const otherLive = !!(sess && !live); // a workout is running, but the card shows another day
+  const doneHere = doneDaysFor(nx.step).has(nx.day);
+  const label = picked ? (doneHere ? "Selected · done" : "Selected") : "Up next";
   const last = state.history.length ? state.history[state.history.length - 1] : null;
   const lastName = last ? (DAY_NAMES[last.dayKey] || String(last.day || "").split(" — ")[0]) : "";
   const lastLine = last
@@ -1756,9 +2062,9 @@ function renderHome() {
     const isLast = nx.step === STEPS.length - 1;
     html = `
       <article class="next-card" style="--c: var(--rest)">
-        <div class="next-top"><span class="next-label">Up next</span><span class="badge${S.dl ? " dl" : ""}">${S.short}</span></div>
+        <div class="next-top"><span class="next-label">${label}</span><span class="badge${S.dl ? " dl" : ""}">${S.short}</span></div>
         <h2 class="next-day">Rest</h2>
-        <p class="next-sub"><strong>${done.size === 3 ? `Round ${S.short} complete ✓` : `${done.size} of 3 workouts saved`}.</strong> ${isLast ? "Cycle done. Check your maxes before the next one." : `Then ${STEPS[nx.step + 1].short} · Legs.`}</p>
+        <p class="next-sub"><strong>${done.size === 3 ? `Round ${S.short} complete` : `${done.size} of 3 workouts saved`}.</strong> ${isLast ? "Cycle done. Check your maxes before the next one." : `Then ${STEPS[nx.step + 1].short} · Legs.`}</p>
         <div class="next-actions single"><button type="button" class="primary-btn" id="next-go">Open rest day</button></div>
         ${lastLine}
       </article>`;
@@ -1769,26 +2075,42 @@ function renderHome() {
     if (P.main) {
       const spec = S.lifts[P.main.lift];
       const workKg = roundBar(state.max[P.main.lift] * spec.pct);
+      const boText = spec.backoff && !S.dl
+        ? ` + ${spec.backoff.sets}×${spec.backoff.reps} @ ${fmt(roundBar(state.max[P.main.lift] * spec.backoff.pct))} kg BO`
+        : "";
       mainHtml = `
         <div class="next-main">
           <span class="nm-name">${esc(P.main.name)}</span>
           <span class="nm-kg">${fmt(workKg)}<small>kg</small></span>
-          <span class="nm-scheme">${spec.sets} × ${spec.reps} · ${Math.round(spec.pct * 100)}%</span>
+          <span class="nm-scheme">${spec.sets} × ${spec.reps} · ${Math.round(spec.pct * 100)}%${boText}</span>
+        </div>`;
+    } else {
+      const totalSets = P.ex.reduce((sum, e) => sum + (S.dl ? Math.max(1, Math.ceil(e.sets / 2)) : e.sets), 0);
+      mainHtml = `
+        <div class="next-main">
+          <span class="nm-name">Back, rear delts &amp; arms</span>
+          <span class="nm-kg">${totalSets}<small>sets</small></span>
+          <span class="nm-scheme">${P.ex.length} exercises · Lower back recovery</span>
         </div>`;
     }
-    const rest = P.ex.map(e => esc(e.name.replace(/^(Weighted|Seated|Standing|Machine|Cable|Barbell|Dumbbell) /, "")));
+    const listHtml = P.ex.map(e => {
+      const n = S.dl ? Math.max(1, Math.ceil(e.sets / 2)) : e.sets;
+      return `<li><span>${esc(e.name)}</span><span class="nl-sets">${n} × ${esc(e.reps)}</span></li>`;
+    }).join("");
     html = `
       <article class="next-card" style="--c: var(${P.color})">
         <div class="next-top">
-          <span class="next-label${live ? " live" : ""}">${live ? `In progress · <span id="home-clock">${formatClock(getSessionMs())}</span>` : "Up next"}</span>
+          <span class="next-label${live ? (paused ? " live paused" : " live") : ""}"${live ? ' id="home-live-label"' : ""}>${live ? `<span id="home-live-state">${paused ? "Paused" : "In progress"}</span> · <span id="home-clock">${formatClock(getSessionMs())}</span>` : label}</span>
           <span class="badge${S.dl ? " dl" : ""}">${S.short}</span>
         </div>
         <h2 class="next-day">${DAY_NAMES[nx.day]}</h2>
         <p class="next-sub">${focus ? `<strong>${focus}.</strong> ` : ""}${esc(P.subtitle)}</p>
         ${mainHtml}
-        <p class="next-more">${P.main ? "Then " : ""}<b>${rest.length} exercises</b>: ${rest.join(", ")}</p>
+        <ol class="next-list">${listHtml}</ol>
         <div class="next-actions${live ? " single" : ""}">
-          <button type="button" class="primary-btn" id="next-go">${live ? "Resume workout" : "Start workout"}</button>
+          ${otherLive
+            ? `<button type="button" class="primary-btn" id="next-resume" style="--c: var(${PLANS[STEPS[sess.step].rot][sess.day].color})">Back to ${DAY_NAMES[sess.day]}</button>`
+            : `<button type="button" class="primary-btn" id="next-go">${live ? "Resume workout" : (doneHere ? "Start again" : "Start workout")}</button>`}
           ${live ? "" : `<button type="button" class="btn" id="next-peek">Preview</button>`}
         </div>
         ${lastLine}
@@ -1796,18 +2118,29 @@ function renderHome() {
   }
   $("next-card").innerHTML = html;
   document.documentElement.style.setProperty("--next", nx.day === "rest" ? "var(--rest)" : `var(${PLANS[S.rot][nx.day].color})`);
-  $("next-go").addEventListener("click", () => openDay(nx.step, nx.day, true));
-  if ($("next-peek")) $("next-peek").addEventListener("click", () => openDay(nx.step, nx.day, false));
+  if ($("next-go")) $("next-go").addEventListener("click", () => openDay(nx.step, nx.day, true, nx.cycle));
+  if ($("next-resume")) $("next-resume").addEventListener("click", () => openDay(sess.step, sess.day, false, sess.cycle));
+  if ($("next-peek")) $("next-peek").addEventListener("click", () => openDay(nx.step, nx.day, false, nx.cycle));
 
   const doneNow = doneDaysFor(state.step);
   $("home-days").innerHTML = DAY_ORDER.map(d => {
     const isDone = doneNow.has(d);
-    const isNext = nx.step === state.step && nx.day === d;
-    return `<button type="button" class="hd-btn${isDone ? " done" : ""}${isNext ? " next" : ""}" data-day="${d}">
-      ${DAY_NAMES[d]}<small>${isDone ? "Done ✓" : (isNext ? (live ? "Live" : "Next") : (d === "rest" ? "Recover" : "Open"))}</small>
+    const isSel = nx.cycle === state.cycle && nx.step === state.step && nx.day === d;
+    const isLiveDay = !!(sess && sess.cycle === state.cycle && sess.step === state.step && sess.day === d);
+    const isAuto = auto.cycle === state.cycle && auto.step === state.step && auto.day === d;
+    const sub = isLiveDay ? (sess.pausedAt ? "Paused" : "Live")
+      : isDone ? `${ic("check")}Done`
+      : isAuto ? "Next"
+      : (d === "rest" ? "Recover" : "Open");
+    return `<button type="button" class="hd-btn${isDone ? " done" : ""}${isSel ? " next" : ""}" data-day="${d}" aria-pressed="${isSel}">
+      ${DAY_NAMES[d]}<small>${sub}</small>
     </button>`;
   }).join("");
-  $("home-days").querySelectorAll(".hd-btn").forEach(b => b.addEventListener("click", () => openDay(state.step, b.dataset.day, false)));
+  $("home-days").querySelectorAll(".hd-btn").forEach(b => b.addEventListener("click", () => {
+    homePick = b.dataset.day;
+    renderHome();
+    $("next-card").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  }));
 }
 
 let toastId = null;
@@ -1991,14 +2324,13 @@ function saveWorkout(finishLive) {
     return;
   }
   if (endSession) stopTimer();
-  renderHeaderAndStepper();
-  renderSheet();
-  if (!$("history-drawer").classList.contains("hidden")) renderHistory();
+  renderAll();
+  if (endSession) setView("home");
 
   const parts = [finishLive ? "Workout finished" : (idx >= 0 ? "Workout updated" : "Workout saved")];
   if (record.durationSec) parts.push(formatDurLabel(record.durationSec));
   if (volumeKg > 0) parts.push(`${volumeKg.toLocaleString("en-US")} kg`);
-  flashToast(`${parts.join(" · ")} ✓`);
+  flashToast(parts.join(" · "));
 }
 
 function updateDockButtons() {
@@ -2031,6 +2363,50 @@ function updateDockButtons() {
   }
 }
 
+function renderNoteSlot(exId) {
+  const txt = String((state.notes && state.notes[exId]) || "").trim();
+  return `<div class="note-slot" data-note-for="${esc(exId)}">
+    <button type="button" class="note-trigger${txt ? " has-note" : ""}" data-note-open>${ic("note")}<span>${txt ? esc(txt) : "Add note"}</span></button>
+  </div>`;
+}
+
+function bindNoteSlot(card, exId) {
+  const slot = card.querySelector(`[data-note-for="${exId}"]`);
+  if (!slot) return;
+  const paintClosed = () => {
+    const txt = String((state.notes && state.notes[exId]) || "").trim();
+    slot.innerHTML = `<button type="button" class="note-trigger${txt ? " has-note" : ""}" data-note-open>${ic("note")}<span>${txt ? esc(txt) : "Add note"}</span></button>`;
+    slot.querySelector("[data-note-open]").addEventListener("click", paintEditor);
+  };
+  const paintEditor = () => {
+    const cur = String((state.notes && state.notes[exId]) || "").trim();
+    slot.innerHTML = `<div class="note-edit">
+      <input type="text" class="note-in" maxlength="120" autocomplete="off" placeholder="e.g. Seat 4, pin 6, close grip" value="${esc(cur)}" aria-label="Exercise note">
+      <button type="button" class="note-save-btn">Save</button>
+      <button type="button" class="note-cancel-btn">Cancel</button>
+    </div>`;
+    const inp = slot.querySelector(".note-in");
+    const saveNote = () => {
+      const val = inp.value.trim();
+      if (!state.notes) state.notes = {};
+      if (val) state.notes[exId] = val;
+      else delete state.notes[exId];
+      save();
+      paintClosed();
+    };
+    slot.querySelector(".note-save-btn").addEventListener("click", saveNote);
+    slot.querySelector(".note-cancel-btn").addEventListener("click", paintClosed);
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); saveNote(); }
+      else if (e.key === "Escape") { e.preventDefault(); paintClosed(); }
+    });
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  };
+  const openBtn = slot.querySelector("[data-note-open]");
+  if (openBtn) openBtn.addEventListener("click", paintEditor);
+}
+
 function renderSheet() {
   const S = STEPS[state.step];
   const sheet = $("sheet");
@@ -2038,9 +2414,8 @@ function renderSheet() {
   document.querySelectorAll(".day-btn").forEach(b => {
     const dd = b.dataset.day;
     b.setAttribute("aria-selected", dd === state.day);
-    b.innerHTML = `${DAY_NAMES[dd]}${doneDays.has(dd) ? '<span class="tick" aria-label="saved">✓</span>' : ""}`;
+    b.innerHTML = `${DAY_NAMES[dd]}${doneDays.has(dd) ? `<span class="tick" aria-label="saved">${ic("check")}</span>` : ""}`;
   });
-  $("save-toast").textContent = "";
 
   if (state.day === "rest") {
     document.documentElement.style.setProperty("--day", "var(--rest)");
@@ -2057,8 +2432,8 @@ function renderSheet() {
       </div>
       <div class="rest-content">
         <div class="rest-summary">
-          <strong>${doneDays.size === 3 ? `Round ${S.short} complete ✓` : `Round ${S.short}: ${doneDays.size} of 3 workouts saved`}</strong>
-          <div class="rest-days">${["legs", "push", "pull"].map(d => `<span class="rd${doneDays.has(d) ? " on" : ""}">${DAY_NAMES[d]} ${doneDays.has(d) ? "✓" : "–"}</span>`).join("")}</div>
+          <strong>${doneDays.size === 3 ? `Round ${S.short} complete` : `Round ${S.short}: ${doneDays.size} of 3 workouts saved`}</strong>
+          <div class="rest-days">${["legs", "push", "pull"].map(d => `<span class="rd${doneDays.has(d) ? " on" : ""}">${doneDays.has(d) ? ic("check") : ""}${DAY_NAMES[d]}</span>`).join("")}</div>
           <span class="next">Up next: <b>${isLast ? "new cycle (open Maxes and finish the cycle first)" : `${STEPS[state.step + 1].short} · Legs`}</b></span>
           ${extraRest ? `<span class="extra-rest">Take <b>2 rest days</b> before the next Legs day.</span>` : ""}
           ${isLast ? `<span class="next">Before you add weight: did every heavy set in 4A go clean with 1+ rep in reserve? If not, repeat the cycle with the same maxes.</span>` : ""}
@@ -2124,7 +2499,7 @@ function renderSheet() {
           <td>${esc(label)}</td>
           <td><input class="set-in" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(phKg)}" data-sf="kg" value="${esc(s.kg)}" aria-label="Set ${label} weight"></td>
           <td><input class="set-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="${esc(phReps)}" data-sf="reps" value="${esc(s.reps)}" aria-label="Set ${label} reps"></td>
-          <td><button type="button" class="set-done-btn" data-sf="done" aria-pressed="${!!s.done}" aria-label="Mark set ${label} done">✓</button></td>
+          <td><button type="button" class="set-done-btn" data-sf="done" aria-pressed="${!!s.done}" aria-label="Mark set ${label} done">${ic("check")}</button></td>
         </tr>`;
     }).join("");
 
@@ -2156,13 +2531,14 @@ function renderSheet() {
       ? `<div class="ex-prev">Last time (${esc(prevMain.date.slice(5))}): ${esc(prevMain.summary)}</div>`
       : "";
     const wList = warmups(workKg, !!S.dl, P.main.lift);
-    const backoff = spec.backoff && !S.dl
-      ? `<div class="backoff-strip"><span><strong>Back-off (BO row):</strong> ${spec.backoff.sets} × ${spec.backoff.reps} @ <strong>${fmt(roundBar(state.max[P.main.lift] * spec.backoff.pct))} kg</strong></span><span class="rir-pill">RIR 2–3</span></div>`
+    const boKg = spec.backoff && !S.dl ? roundBar(state.max[P.main.lift] * spec.backoff.pct) : 0;
+    const backoff = boKg
+      ? `<div class="backoff-strip" role="button" tabindex="0" aria-pressed="false" data-wkg="${boKg}" data-wlabel="Back-off · ${fmt(boKg)} kg"><span><strong>Back-off (BO row):</strong> ${spec.backoff.sets} × ${spec.backoff.reps} @ <strong>${fmt(boKg)} kg</strong></span><span class="rir-pill">RIR 2–3</span></div>`
       : "";
 
     todayRows.push({ id: P.main.id, name: P.main.name, done: doneCount, total: sets.length, main: true });
     html += `
-      <div class="hero${allDone ? " done" : ""}" id="ex-${P.main.id}" data-id="${P.main.id}" data-rest="${S.dl ? 120 : (S.rot === "B" ? 150 : 180)}">
+      <div class="hero${allDone ? " done" : ""}" id="ex-${P.main.id}" data-id="${P.main.id}" data-work-kg="${workKg}" data-rest="${S.dl ? 120 : (S.rot === "B" ? 150 : 180)}">
         <div class="hero-top">
           <div>
             <div class="hero-name">${P.main.name}</div>
@@ -2178,11 +2554,12 @@ function renderSheet() {
           </div>
         </div>
         ${prevMainHtml}
-        ${barbellHTML(workKg)}
+        ${renderNoteSlot(P.main.id)}
+        <div id="hero-bar-wrap">${barbellHTML(workKg)}</div>
         ${backoff}
         <div class="warmup-strip">
           <strong>Warm-up:</strong>
-          ${wList.map(w => `<span class="w-chip">${fmt(w.kg)} kg × ${w.r}</span>`).join("")}
+          ${wList.map(w => `<button type="button" class="w-chip" aria-pressed="false" data-wkg="${w.kg}" data-wlabel="Warm-up · ${fmt(w.kg)} kg">${fmt(w.kg)} kg × ${w.r}</button>`).join("")}
         </div>
         ${renderSetTable(P.main.id, sets, tmpl, String(barStep()), true)}
       </div>`;
@@ -2218,6 +2595,7 @@ function renderSheet() {
           </div>
           ${ex.tip ? `<div class="ex-tip">${ex.tip}</div>` : ""}
           ${prevHtml}
+          ${renderNoteSlot(ex.id)}
         </div>
         ${renderSetTable(ex.id, sets, tmpl, "0.5", false)}
       </div>`;
@@ -2228,24 +2606,93 @@ function renderSheet() {
   const alreadySaved = existingSessionIdx(todayISO(), state.cycle, S.short, P.title, state.day) >= 0;
   html += `
     <div class="sheet-foot">
-      <span class="foot-hint">${activeHere ? "When you're done, tap Finish below." : (alreadySaved ? "Saved to history ✓" : "")}</span>
+      <span class="foot-hint">${activeHere ? "When you're done, tap Finish below." : (alreadySaved ? "Saved to history" : "")}</span>
       <button type="button" class="btn" id="next-day-btn">Go to ${nextDayName}</button>
     </div>`;
 
+  const calcTodaySummary = () => {
+    const doneEx = todayRows.filter(r => r.total > 0 && r.done === r.total).length;
+    const doneSets = todayRows.reduce((s, r) => s + r.done, 0);
+    const totalSets = todayRows.reduce((s, r) => s + r.total, 0);
+    const pct = totalSets ? Math.round(doneSets / totalSets * 100) : 0;
+    const all = totalSets > 0 && doneSets === totalSets;
+    const cls = ["today-toggle", all ? "all" : (doneSets > 0 ? "part" : "")].filter(Boolean).join(" ");
+    return { doneEx, doneSets, totalSets, pct, all, cls };
+  };
+  const ts = calcTodaySummary();
+
   const todayHtml = `
     <nav class="today" aria-label="Today's exercises">
-      ${todayRows.map(r => `
-        <button type="button" class="${todayRowClass(r.done, r.total, r.main)}" data-jump="${r.id}" style="--p:${r.total ? Math.round(r.done / r.total * 100) : 0}">
-          <span class="today-mark" aria-hidden="true">${r.done && r.done === r.total ? "✓" : ""}</span>
-          <span class="today-name">${esc(r.name)}</span>
-          <span class="today-count">${r.done}/${r.total}</span>
-        </button>`).join("")}
+      <button type="button" class="${ts.cls}" id="today-toggle" aria-expanded="${todayOpen}" aria-controls="today-list" style="--p:${ts.pct}">
+        <span class="today-mark" id="today-sum-mark" aria-hidden="true">${ts.all ? ic("check") : ""}</span>
+        <span>Exercises</span>
+        <span class="today-sub" id="today-sum-count">${ts.doneEx}/${todayRows.length} · ${ts.doneSets}/${ts.totalSets} sets</span>
+        <span class="row-chev">${ic("chevron")}</span>
+      </button>
+      <div class="today-list${todayOpen ? "" : " hidden"}" id="today-list">
+        ${todayRows.map(r => `
+          <button type="button" class="${todayRowClass(r.done, r.total, r.main)}" data-jump="${r.id}" style="--p:${r.total ? Math.round(r.done / r.total * 100) : 0}">
+            <span class="today-mark" aria-hidden="true">${r.done && r.done === r.total ? ic("check") : ""}</span>
+            <span class="today-name">${esc(r.name)}</span>
+            <span class="today-count">${r.done}/${r.total}</span>
+          </button>`).join("")}
+      </div>
     </nav>`;
   sheet.innerHTML = html.replace("<!--TODAY-->", todayHtml);
+  const todayToggleBtn = $("today-toggle");
+  const todayListEl = $("today-list");
+  if (todayToggleBtn && todayListEl) {
+    todayToggleBtn.addEventListener("click", () => {
+      todayOpen = !todayOpen;
+      todayListEl.classList.toggle("hidden", !todayOpen);
+      todayToggleBtn.setAttribute("aria-expanded", String(todayOpen));
+    });
+  }
   sheet.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => {
+    todayOpen = false;
+    if (todayListEl) todayListEl.classList.add("hidden");
+    if (todayToggleBtn) todayToggleBtn.setAttribute("aria-expanded", "false");
     const el = $("ex-" + b.dataset.jump);
     if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }));
+
+  // Warm-up & back-off plate switcher on the main lift hero
+  const heroCard = sheet.querySelector(".hero[data-work-kg]");
+  let resetHeroPlates = null;
+  if (heroCard) {
+    const workKg = Number(heroCard.dataset.workKg);
+    const barWrap = $("hero-bar-wrap");
+    const plateTriggers = heroCard.querySelectorAll("[data-wkg]");
+    resetHeroPlates = () => {
+      let hadActive = false;
+      plateTriggers.forEach(t => {
+        if (t.getAttribute("aria-pressed") === "true") hadActive = true;
+        t.setAttribute("aria-pressed", "false");
+      });
+      if (hadActive && barWrap) barWrap.innerHTML = barbellHTML(workKg);
+    };
+    const toggleAltPlates = trig => {
+      const active = trig.getAttribute("aria-pressed") === "true";
+      plateTriggers.forEach(t => t.setAttribute("aria-pressed", "false"));
+      if (active) {
+        barWrap.innerHTML = barbellHTML(workKg);
+      } else {
+        trig.setAttribute("aria-pressed", "true");
+        barWrap.innerHTML = barbellHTML(Number(trig.dataset.wkg), trig.dataset.wlabel || "");
+        const altBox = barWrap.querySelector(".bar-box.is-alt");
+        if (altBox) altBox.addEventListener("click", resetHeroPlates);
+      }
+    };
+    plateTriggers.forEach(trig => {
+      trig.addEventListener("click", () => toggleAltPlates(trig));
+      if (trig.tagName !== "BUTTON") {
+        trig.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleAltPlates(trig); }
+        });
+      }
+    });
+  }
+
   updateDockButtons();
   paintTimer();
 
@@ -2253,6 +2700,7 @@ function renderSheet() {
     const exId = card.dataset.id;
     const restSec = Number(card.dataset.rest) || 90;
     const tmpl = exerciseTemplates[exId] || [];
+    bindNoteSlot(card, exId);
 
     const updateProgressUI = sets => {
       const doneCount = sets.filter(s => s.done).length;
@@ -2263,12 +2711,21 @@ function renderSheet() {
         badge.textContent = `${doneCount}/${sets.length}`;
         badge.classList.toggle("all", allDone);
       }
+      const trObj = todayRows.find(r => r.id === exId);
+      if (trObj) { trObj.done = doneCount; trObj.total = sets.length; }
       const row = sheet.querySelector(`[data-jump="${exId}"]`);
       if (row) {
         row.className = todayRowClass(doneCount, sets.length, row.classList.contains("main"));
         row.style.setProperty("--p", sets.length ? Math.round(doneCount / sets.length * 100) : 0);
-        row.querySelector(".today-mark").textContent = allDone ? "✓" : "";
+        row.querySelector(".today-mark").innerHTML = allDone ? ic("check") : "";
         row.querySelector(".today-count").textContent = `${doneCount}/${sets.length}`;
+      }
+      if (todayToggleBtn) {
+        const sNow = calcTodaySummary();
+        todayToggleBtn.className = sNow.cls;
+        todayToggleBtn.style.setProperty("--p", sNow.pct);
+        $("today-sum-mark").innerHTML = sNow.all ? ic("check") : "";
+        $("today-sum-count").textContent = `${sNow.doneEx}/${todayRows.length} · ${sNow.doneSets}/${sNow.totalSets} sets`;
       }
       updateDockButtons();
     };
@@ -2320,6 +2777,8 @@ function renderSheet() {
             flashToast(sets[idx].kg ? "Type the reps first" : "Type the kg and reps first");
             return;
           }
+          if (card === heroCard && resetHeroPlates) resetHeroPlates();
+          lastTickedExId = exId;
           if (state.autoRest && state.session && !state.session.pausedAt) {
             startTimer(restSec);
           }
@@ -2468,7 +2927,7 @@ $("history-drawer").addEventListener("click", e => {
       if (stepIdx >= 0 && s.dayKey && !isLive) delete state.drafts[`c${s.cycle}-s${stepIdx}-${s.dayKey}`];
     });
     if (!ok) return;
-    renderHeaderAndStepper(); renderHistory(); renderSheet();
+    renderAll(); renderHistory();
     return;
   }
   const m = e.target.closest("[data-del-ms]");
@@ -2540,9 +2999,8 @@ $("add-ms-btn").addEventListener("click", () => {
 $("clear-hist-btn").addEventListener("click", () => {
   if (!state.history.length || !confirm("Delete all saved workouts?")) return;
   if (!commitChange(() => { state.history = []; })) return;
-  renderHeaderAndStepper();
+  renderAll();
   renderHistory();
-  renderSheet();
 });
 
 // Backup / Phone transfer
@@ -2603,6 +3061,9 @@ function validBackup(p) {
       (m.label === undefined || typeof m.label === "string") && okMax(m.squat) && okMax(m.bench) && okMax(m.dead))) return false;
   if (p.drafts !== undefined && !(isObj(p.drafts) && Object.values(p.drafts).every(d => isObj(d) &&
       Object.values(d).every(ex => isObj(ex) && Array.isArray(ex.sets) && ex.sets.every(okSet))))) return false;
+  if (p.notes !== undefined && !(isObj(p.notes) && Object.values(p.notes).every(v => typeof v === "string" && v.length <= 240))) return false;
+  if (p.batterySaver !== undefined && typeof p.batterySaver !== "boolean") return false;
+  if (p.theme !== undefined && !["", "light", "dark"].includes(p.theme)) return false;
   if (p.session != null && !(typeof p.session === "object" && Number.isInteger(p.session.cycle) && Number.isInteger(p.session.step) && p.session.step >= 0 &&
       p.session.step < STEPS.length && DAY_ORDER.includes(p.session.day) && typeof p.session.startedAt === "number")) return false;
   return true;
@@ -2716,8 +3177,33 @@ $("sess-tag").addEventListener("click", () => {
   save();
   renderAll();
 });
-$("dock-stop").addEventListener("click", stopTimer);
-$("dock-timer").addEventListener("click", stopTimer);
+function jumpToNextSet() {
+  const sheet = $("sheet");
+  if (!sheet) return;
+  const cards = [...sheet.querySelectorAll("[data-id]")];
+  let targetRow = null;
+  if (lastTickedExId) {
+    const cur = sheet.querySelector(`[data-id="${lastTickedExId}"]`);
+    if (cur) targetRow = cur.querySelector("tr.set-row:not(.done)");
+  }
+  if (!targetRow) {
+    for (const c of cards) {
+      const r = c.querySelector("tr.set-row:not(.done)");
+      if (r) { targetRow = r; break; }
+    }
+  }
+  const el = targetRow || cards[0];
+  if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  if (targetRow) {
+    targetRow.classList.remove("pulse-next");
+    void targetRow.offsetWidth;
+    targetRow.classList.add("pulse-next");
+  }
+}
+
+$("dock-stop").addEventListener("click", e => { e.stopPropagation(); stopTimer(); });
+$("dock-timer").addEventListener("click", jumpToNextSet);
 
 // Dock Rest Timer Popover
 function setRestPopOpen(open) {
@@ -2728,10 +3214,10 @@ function syncAutoRestBtn() {
   const b = $("auto-rest-btn");
   if (!b) return;
   b.setAttribute("aria-pressed", String(!!state.autoRest));
-  b.textContent = state.autoRest ? "Auto ✓" : "Auto";
+  b.innerHTML = `${state.autoRest ? ic("check") : ""}Auto`;
   const a = $("awake-btn");
   a.setAttribute("aria-pressed", String(!!state.keepAwake));
-  a.textContent = state.keepAwake ? "Screen on ✓" : "Screen on";
+  a.innerHTML = `${state.keepAwake ? ic("check") : ""}Screen on`;
 }
 if (!("wakeLock" in navigator)) $("awake-btn").classList.add("hidden");
 $("awake-btn").addEventListener("click", () => {
@@ -2764,8 +3250,20 @@ document.addEventListener("click", e => {
   }
 });
 
+$("rest-menu-btn").innerHTML = `${ic("timer")}Rest`;
+$("settings-btn").innerHTML = ic("gear");
+$("history-ic").innerHTML = ic("history");
+$("maxes-ic").innerHTML = ic("barbell");
+document.querySelectorAll(".row-chev").forEach(el => { el.innerHTML = ic("chevron"); });
+$("sess-pause").innerHTML = ic("pause");
 syncAutoRestBtn();
 history.replaceState({ pbView: "home" }, "");
+if (state.session) {
+  state.cycle = state.session.cycle;
+  state.step = state.session.step;
+  state.day = state.session.day;
+  setView("workout");
+}
 syncUI();
 </script>
 </body>
