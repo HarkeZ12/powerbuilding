@@ -1,4 +1,4 @@
-const CACHE = "pb-app-v14";
+const CACHE = "pb-app-v15";
 const FONT_CACHE = "pb-fonts-v1";
 const ASSETS = [
   "./",
