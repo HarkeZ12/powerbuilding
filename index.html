@@ -159,6 +159,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
   line-height: 1;
 }
 .title-group p { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
+.title-group .motto {
+  margin: 8px 0 0; font-size: 1.02rem; font-weight: 700; line-height: 1.25;
+  color: var(--mc, var(--ink)); text-wrap: balance;
+}
+.title-group .motto:empty { display: none; }
 .header-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 @media (max-width: 360px) { .pill-btn { padding: 6px 10px; } .pill-btn .pill-val, .pill-btn .streak-fire { font-size: 1rem; } .pill-stack .pill-label { font-size: .72rem; } }
 
@@ -551,6 +556,14 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .ex-meta-line strong { color: var(--ink); font-weight: 800; font-stretch: var(--narrow); font-size: 1.08rem; }
 .ex-tip { font-size: 0.84rem; color: var(--muted); }
 .ex-prev { font-size: 0.82rem; font-weight: 600; color: var(--day); }
+.prog-hint {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: var(--r-sm); font-size: 0.79rem; font-weight: 700;
+  background: color-mix(in srgb, var(--legs) 16%, var(--card-inset));
+  border: 1px solid color-mix(in srgb, var(--legs) 40%, transparent);
+  color: var(--legs); font-variant-numeric: tabular-nums;
+}
+.prog-hint .ic { width: 13px; height: 13px; stroke-width: 2.8; }
 .ex-prog-badge {
   font-size: 0.85rem; font-weight: 800; font-stretch: var(--narrow); padding: 3px 9px; border-radius: var(--r-sm);
   background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -715,7 +728,8 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
   min-height: 40px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg);
   color: var(--ink); font-size: 0.86rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;
 }
-.t-pill.stop { background: transparent; border: none; color: var(--muted); min-height: 36px; }
+.t-pill.add30 { background: color-mix(in srgb, var(--day) 16%, var(--card-inset)); border: none; color: var(--day); min-height: 32px; padding: 0 8px; font-size: 0.8rem; }
+.t-pill.stop { background: transparent; border: none; color: var(--muted); min-height: 32px; padding: 0 8px; }
 .t-pill.auto[aria-pressed="true"] { background: color-mix(in srgb, var(--day) 16%, var(--surface)); border-color: color-mix(in srgb, var(--day) 45%, var(--line)); color: var(--day); }
 .rest-pop {
   position: absolute; bottom: calc(100% + 12px); left: 0; right: 0;
@@ -753,6 +767,17 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
 .finish-stats div { background: var(--bg); border-radius: var(--r-md); padding: 10px 12px; }
 .finish-stats small { display: block; font-size: .78rem; color: var(--muted); font-weight: 600; }
 .finish-stats b { font-size: 1.5rem; font-weight: 800; font-stretch: var(--narrow); font-variant-numeric: tabular-nums; }
+.finish-prs {
+  border-radius: var(--r-md); padding: 12px 14px;
+  background: color-mix(in srgb, var(--legs) 14%, var(--card-inset));
+  border: 1px solid color-mix(in srgb, var(--legs) 38%, transparent);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.finish-prs strong { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; color: var(--legs); }
+.finish-prs strong .ic { width: 16px; height: 16px; }
+.finish-prs ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.finish-prs li { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+.finish-prs li b { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
 .finish-missing { border-radius: var(--r-md); padding: 12px 14px; background: color-mix(in srgb, var(--deload) 16%, var(--surface)); display: flex; flex-direction: column; gap: 6px; }
 .finish-missing strong { font-size: .95rem; }
 .finish-missing ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
@@ -765,19 +790,21 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
 .finish-actions .primary-btn, .finish-actions .btn { min-height: 54px; width: 100%; font-size: 1rem; }
 
 @media (max-width: 400px) {
-  .dock-inner { gap: 8px; }
-  .dock-left { gap: 6px; }
+  .dock-inner { gap: 6px; }
+  .dock-left { gap: 5px; }
   .dock-session { min-width: 0; }
-  .sess-clock { font-size: 1.3rem; }
-  .sess-btn { width: 40px; }
-  .dock-timer { padding: 0 2px 0 10px; gap: 4px; }
-  .timer-val { font-size: 1.25rem; }
-  .t-pill.stop { padding: 0 8px; }
-  .dock .primary-btn { padding: 0 14px; }
+  .sess-clock { font-size: 1.25rem; }
+  .sess-btn { width: 38px; height: 40px; }
+  .dock-timer { padding: 0 3px 0 8px; gap: 3px; }
+  .timer-val { font-size: 1.18rem; }
+  .t-pill.add30 { padding: 0 6px; font-size: 0.76rem; }
+  .t-pill.stop { padding: 0 6px; font-size: 0.8rem; }
+  .dock .primary-btn { padding: 0 12px; }
 }
 @media (max-width: 340px) {
   .sess-tag { display: none; }
-  .dock-timer .t-pill.stop { padding: 0 5px; font-size: 0.78rem; }
+  .t-pill.add30 { padding: 0 5px; font-size: 0.72rem; }
+  .dock-timer .t-pill.stop { padding: 0 4px; font-size: 0.74rem; }
 }
 @media (max-width: 380px) {
   .hero-kg { font-size: 4.4rem; }
@@ -914,6 +941,7 @@ body[data-view="workout"]::after { display: none; }
     <div class="title-row">
       <div class="title-group">
         <h1>My Powerbuilding</h1>
+        <p class="motto" id="motto" aria-live="polite"></p>
         <p id="cycle-subtitle">Cycle 1</p>
       </div>
       <div class="title-actions">
@@ -1136,6 +1164,7 @@ body[data-view="workout"]::after { display: none; }
     <button type="button" class="dock-rest-btn" id="rest-menu-btn" aria-expanded="false" aria-controls="rest-pop" title="Rest timer">Rest</button>
     <div class="dock-timer hidden" id="dock-timer" title="Jump to next set">
       <span class="timer-val" id="dock-timer-val">0:00</span>
+      <button type="button" class="t-pill add30" id="dock-add30" aria-label="Add 30 seconds to rest">+30s</button>
       <button type="button" class="t-pill stop" id="dock-stop" aria-label="Stop rest timer">Stop</button>
     </div>
     <div class="dock-actions">
@@ -1384,6 +1413,8 @@ const IC = {
   history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
   barbell: '<path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
+  up: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
   note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'
 };
@@ -2039,6 +2070,107 @@ function openDay(step, day, start, cycle) {
   if (start && !state.session && day !== "rest") startWorkoutSession();
 }
 
+// ---------- Motivation line on the menu (one per day, coloured like the day) ----------
+const MOTTOS = {
+  A: {
+    legs: [
+      "Squat day. Earn the walk down the stairs.",
+      "Legs don't skip themselves.",
+      "Brace, sit, drive.",
+      "Squats first. Save some legs for the press."
+    ],
+    push: [
+      "Bench day. Tight back, leg drive, press.",
+      "Strong chest, stronger lockout.",
+      "Flat bench first, incline next.",
+      "Every clean rep is a step toward the next plate."
+    ],
+    pull: [
+      "Deadlift day. Start each rep from the floor.",
+      "Wedge in, then push the floor away.",
+      "Deadlifts first, chest-supported rows next.",
+      "A strong back holds the big lifts together."
+    ]
+  },
+  B: {
+    legs: [
+      "Paused squats first. Make the two seconds count.",
+      "Stay tight through the pause.",
+      "Squats, leg press, then leg extensions.",
+      "Strong legs carry everything else."
+    ],
+    push: [
+      "Paused bench today. Own the pause, then drive.",
+      "One second on the chest before you press.",
+      "Incline press follows the paused bench.",
+      "Save a few good reps for the pec deck."
+    ],
+    pull: [
+      "Back and arms today. Start with pulldowns.",
+      "Pulldowns first, cable rows next.",
+      "Take your time on the return of each row.",
+      "Save some grip for the hammer curls."
+    ]
+  },
+  rest: [
+    "Rest is part of the program.",
+    "Growth happens today, not in the gym.",
+    "Sleep, protein, a short walk. That's the workout.",
+    "Recover hard so you can train hard."
+  ],
+  deload: [
+    "Light on purpose. Leave the gym fresh.",
+    "Deload week: crisp reps, zero grinding.",
+    "Easy weight, perfect form.",
+    "Back off now, hit PRs later."
+  ],
+  live: [
+    "Keep the rest times honest.",
+    "One set at a time.",
+    "Clean reps only. Leave one in the tank."
+  ],
+  done: [
+    "done. Eat, sleep, repeat.",
+    "done. Protein and sleep do the rest.",
+    "done. That's how cycles are won."
+  ],
+  last: [
+    "Last one this round. Finish it.",
+    "One more and the round is yours."
+  ]
+};
+function pickMotto(list, salt) {
+  const key = todayISO() + "|" + salt;
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return list[h % list.length];
+}
+// nx: the day on the card; live/picked/doneHere come from renderHome
+function renderMotto(nx, S, live, picked, doneHere) {
+  const el = $("motto");
+  if (!el) return;
+  const dayColor = d => d === "rest" ? "var(--rest)" : `var(${PLANS[STEPS[nx.step].rot][d].color})`;
+  const todays = state.history.filter(h => h.date === todayISO());
+  const lastToday = todays.length ? todays[todays.length - 1] : null;
+  let text, color = dayColor(nx.day);
+  if (live) {
+    text = state.session.pausedAt
+      ? `${DAY_NAMES[nx.day]} paused. Pick up where you left off.`
+      : `${DAY_NAMES[nx.day]} in progress. ${pickMotto(MOTTOS.live, nx.day)}`;
+  } else if (!picked && lastToday && lastToday.dayKey && DAY_NAMES[lastToday.dayKey]) {
+    text = `${DAY_NAMES[lastToday.dayKey]} ${pickMotto(MOTTOS.done, lastToday.dayKey)}`;
+  } else if (nx.day !== "rest" && !doneHere && doneDaysFor(nx.step).size === 2) {
+    text = pickMotto(MOTTOS.last, nx.day);
+  } else if (S.dl && nx.day !== "rest") {
+    text = pickMotto(MOTTOS.deload, nx.day);
+  } else {
+    const messages = nx.day === "rest" ? MOTTOS.rest : MOTTOS[S.rot][nx.day];
+    text = pickMotto(messages, nx.day);
+  }
+  el.textContent = text;
+  el.style.setProperty("--mc", color);
+}
+
 function renderHome() {
   const auto = upNext();
   const picked = homePick && !(auto.cycle === state.cycle && auto.step === state.step && auto.day === homePick);
@@ -2117,6 +2249,7 @@ function renderHome() {
       </article>`;
   }
   $("next-card").innerHTML = html;
+  renderMotto(nx, S, live, picked, doneHere);
   document.documentElement.style.setProperty("--next", nx.day === "rest" ? "var(--rest)" : `var(${PLANS[S.rot][nx.day].color})`);
   if ($("next-go")) $("next-go").addEventListener("click", () => openDay(nx.step, nx.day, true, nx.cycle));
   if ($("next-resume")) $("next-resume").addEventListener("click", () => openDay(sess.step, sess.day, false, sess.cycle));
@@ -2291,6 +2424,7 @@ function saveWorkout(finishLive) {
     return;
   }
 
+  const prs = detectSessionPRs();
   const durationSec = (finishLive && isViewingActiveSession()) ? Math.round(getSessionMs() / 1000) : 0;
   const volumeKg = calcVolumeKg(items);
   const today = todayISO();
@@ -2330,6 +2464,7 @@ function saveWorkout(finishLive) {
   const parts = [finishLive ? "Workout finished" : (idx >= 0 ? "Workout updated" : "Workout saved")];
   if (record.durationSec) parts.push(formatDurLabel(record.durationSec));
   if (volumeKg > 0) parts.push(`${volumeKg.toLocaleString("en-US")} kg`);
+  if (prs.length) parts.push(`${prs.length} PR${prs.length > 1 ? "s" : ""}`);
   flashToast(parts.join(" · "));
 }
 
@@ -2361,6 +2496,19 @@ function updateDockButtons() {
     quickBtn.classList.toggle("hidden", !(hasDraft || alreadySaved));
     quickBtn.textContent = alreadySaved ? "Update" : "Save";
   }
+}
+
+// Double progression check: did every prescribed set hit the top of the rep range last non-deload session?
+function hitTopOfRange(ex, prev) {
+  if (!prev || !Array.isArray(prev.sets) || prev.sets.length < ex.sets) return null;
+  const nums = String(ex.reps).match(/\d+/g);
+  if (!nums || !nums.length) return null;
+  const top = Number(nums[nums.length - 1]);
+  if (!(top > 0)) return null;
+  const working = prev.sets.slice(0, ex.sets);
+  if (!working.every(s => parseInt(s.reps, 10) >= top)) return null;
+  const kgVal = working.map(s => parseNum(s.kg)).find(n => Number.isFinite(n) && n > 0) || 0;
+  return { sets: working.length, top, kg: kgVal };
 }
 
 function renderNoteSlot(exId) {
@@ -2579,6 +2727,10 @@ function renderSheet() {
           ? `<div class="ex-prev">Deload (~20% lighter than ${esc(prev.date.slice(5))}: ${esc(prev.summary)})</div>`
           : `<div class="ex-prev">Last time (${esc(prev.date.slice(5))}): ${esc(prev.summary)}</div>`)
       : "";
+    const bump = !S.dl ? hitTopOfRange(ex, prev) : null;
+    const bumpHtml = bump
+      ? `<div class="prog-hint">${ic("up")}Hit ${bump.sets}×${bump.top}${bump.kg ? ` @ ${fmt(bump.kg)} kg` : ""} last time — add weight</div>`
+      : "";
 
     todayRows.push({ id: ex.id, name: ex.name, done: doneCount, total: sets.length });
     html += `
@@ -2595,6 +2747,7 @@ function renderSheet() {
           </div>
           ${ex.tip ? `<div class="ex-tip">${ex.tip}</div>` : ""}
           ${prevHtml}
+          ${bumpHtml}
           ${renderNoteSlot(ex.id)}
         </div>
         ${renderSetTable(ex.id, sets, tmpl, "0.5", false)}
@@ -3117,6 +3270,56 @@ $("save-btn").addEventListener("click", () => {
 $("quick-save-btn").addEventListener("click", () => openFinishSheet(false));
 $("sess-pause").addEventListener("click", togglePauseSession);
 
+// Checks checked sets on the current day against prior non-deload history for genuine new PRs
+function detectSessionPRs() {
+  const S = STEPS[state.step];
+  if (S.dl || state.day === "rest") return [];
+  const P = PLANS[S.rot][state.day];
+  const selfIdx = existingSessionIdx(todayISO(), state.cycle, S.short, P.title, state.day);
+  const priorHistory = state.history.filter((_, idx) => idx !== selfIdx);
+  if (!priorHistory.length) return [];
+
+  const prs = [];
+  const checkEx = (exId, name, loggedSets) => {
+    if (!loggedSets.length) return;
+    const priorRuns = [];
+    priorHistory.forEach(h => {
+      if (isDeloadStep(h.step)) return;
+      const it = h.items.find(x => x.id === exId);
+      if (it) priorRuns.push({ h, it });
+    });
+    const prevBest = bestSet(priorRuns);
+    if (!prevBest) return;
+    const curBest = bestSet([{ h: { date: todayISO() }, it: { sets: loggedSets } }]);
+    if (!curBest) return;
+    if (curBest.kg > prevBest.kg || (curBest.kg === prevBest.kg && curBest.reps > prevBest.reps)) {
+      const label = curBest.kg > 0 ? `${fmt(curBest.kg)} kg × ${curBest.reps}` : `${curBest.reps} reps`;
+      prs.push({ name, label });
+    }
+  };
+
+  if (P.main) {
+    const spec = S.lifts[P.main.lift];
+    const workKg = roundBar(state.max[P.main.lift] * spec.pct);
+    const tmpl = mainTemplateRows(spec, workKg, !!S.dl, state.max[P.main.lift]);
+    const sets = getExerciseSets(P.main.id, tmpl);
+    const logged = sets.map((s, idx) => {
+      if (!s.done || !(parseInt(s.reps || (tmpl[idx] || {}).reps, 10) > 0)) return null;
+      const t = tmpl[idx] || { ...(tmpl[0] || {}), tag: "" };
+      return { kg: s.kg || t.kg || String(workKg), reps: s.reps || t.reps || String(spec.reps) };
+    }).filter(Boolean);
+    checkEx(P.main.id, P.main.name, logged);
+  }
+  P.ex.forEach(ex => {
+    const setsCount = S.dl ? Math.max(1, Math.ceil(ex.sets / 2)) : ex.sets;
+    const tmpl = exTemplateRows(ex, setsCount, lastLogged(ex.id, true), !!S.dl);
+    const sets = getExerciseSets(ex.id, tmpl);
+    const logged = sets.filter(s => s.done && parseInt(s.reps, 10) > 0).map(s => ({ kg: s.kg || "", reps: s.reps || "" }));
+    checkEx(ex.id, ex.name, logged);
+  });
+  return prs;
+}
+
 // Finish sheet: nothing is saved or discarded with a single stray tap
 let finishLiveMode = false, finishOpenedAt = 0, finishTarget = "";
 const workoutKey = () => [state.cycle, state.step, state.day, state.session ? state.session.startedAt : ""].join("|");
@@ -3132,6 +3335,7 @@ function openFinishSheet(live) {
   const missing = rows.filter(r => r.done < r.total);
   const unconfirmed = all.reduce((a, r) => a + r.unconfirmed, 0);
   const hasAnything = hasAnyLoggedSetOnCurrentDay();
+  const prs = hasAnything ? detectSessionPRs() : [];
   const S = STEPS[state.step];
   const P = PLANS[S.rot][state.day];
   const alreadySaved = existingSessionIdx(todayISO(), state.cycle, S.short, P.title, state.day) >= 0;
@@ -3147,6 +3351,12 @@ function openFinishSheet(live) {
         <ul>${missing.map(r => `<li>${esc(r.name)}<span>${r.done} of ${r.total} sets</span></li>`).join("")}</ul>
       </div>`
     : `<p class="finish-ok">Every set is checked. Nice work.</p>`;
+  if (prs.length) {
+    $("finish-missing").insertAdjacentHTML("afterbegin", `<div class="finish-prs">
+      <strong>${ic("trophy")}${prs.length === 1 ? "New personal record" : `${prs.length} new personal records`}</strong>
+      <ul>${prs.map(p => `<li><span>${esc(p.name)}</span><b>${esc(p.label)}</b></li>`).join("")}</ul>
+    </div>`);
+  }
   if (skippedOptional.length) $("finish-missing").insertAdjacentHTML("beforeend", `<p class="finish-ok">Optional, not done: ${skippedOptional.map(r => esc(r.name)).join(", ")}.</p>`);
   if (unconfirmed) $("finish-missing").insertAdjacentHTML("beforeend", `<p class="finish-warn">${unconfirmed === 1 ? "1 set has" : `${unconfirmed} sets have`} numbers typed in but no ✓. Only ✓ sets are saved.</p>`);
   const saveBtn = $("finish-save");
@@ -3202,6 +3412,15 @@ function jumpToNextSet() {
   }
 }
 
+$("dock-add30").addEventListener("click", e => {
+  e.stopPropagation();
+  if (timerEnd > Date.now()) {
+    timerEnd += 30000;
+    paintClocks();
+  } else {
+    startTimer(30);
+  }
+});
 $("dock-stop").addEventListener("click", e => { e.stopPropagation(); stopTimer(); });
 $("dock-timer").addEventListener("click", jumpToNextSet);
 
