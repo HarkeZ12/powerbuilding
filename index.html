@@ -141,6 +141,89 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 }
 .icon-pill svg { width: 18px; height: 18px; }
 
+/* ---------- Two views: menu (home) and workout ---------- */
+body[data-view="home"] .topbar,
+body[data-view="home"] .days,
+body[data-view="home"] .sheet,
+body[data-view="home"] .dock { display: none !important; }
+body[data-view="workout"] .header,
+body[data-view="workout"] .home,
+body[data-view="workout"] .stepper-card,
+body[data-view="workout"] .header-actions,
+body[data-view="workout"] .drawer,
+body[data-view="workout"] .accordion { display: none !important; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 14px 0 8px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-size: 0.95rem; font-weight: 700; cursor: pointer;
+}
+.back-btn svg { width: 20px; height: 20px; }
+.topbar-step { font-size: 0.86rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.home { display: flex; flex-direction: column; gap: 10px; }
+.next-card {
+  --c: var(--legs);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  position: relative; overflow: hidden;
+}
+.next-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c); }
+.next-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.next-label {
+  font-size: 0.78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums;
+}
+.next-label.live { color: var(--c); }
+.next-label.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.next-day {
+  margin: 0; font-size: 3.6rem; font-weight: 800; font-stretch: var(--narrow);
+  letter-spacing: -0.02em; line-height: .85; color: var(--c);
+}
+.next-sub { margin: -4px 0 0; font-size: 0.9rem; color: var(--muted); }
+.next-sub strong { color: var(--ink); }
+.next-main {
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 12px;
+  background: var(--bg); border-radius: 14px; padding: 12px 14px;
+}
+.next-main .nm-name { font-size: 0.9rem; font-weight: 700; }
+.next-main .nm-kg {
+  grid-row: span 2; align-self: center;
+  font-size: 2.6rem; font-weight: 800; font-stretch: var(--narrow); line-height: .9;
+  color: var(--c); font-variant-numeric: tabular-nums;
+}
+.next-main .nm-kg small { font-size: 1rem; color: var(--ink); margin-left: 2px; }
+.next-main .nm-scheme { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.next-more { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
+.next-more b { color: var(--ink); font-weight: 600; }
+.next-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.next-actions .primary-btn { background: var(--c); min-height: 56px; font-size: 1.1rem; }
+.next-actions .btn { min-height: 56px; padding: 0 18px; font-size: 0.95rem; }
+.next-actions.single { grid-template-columns: 1fr; }
+.next-last { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); }
+.next-last b { color: var(--ink); font-weight: 600; }
+
+.home-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.hd-btn {
+  min-height: 52px; padding: 6px 4px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 1rem; font-weight: 800; font-stretch: var(--narrow);
+}
+.hd-btn small { font-size: 0.7rem; font-weight: 600; color: var(--muted); font-stretch: 100%; }
+.hd-btn[data-day="legs"] { --c: var(--legs); }
+.hd-btn[data-day="push"] { --c: var(--push); }
+.hd-btn[data-day="pull"] { --c: var(--pull); }
+.hd-btn[data-day="rest"] { --c: var(--rest); }
+.hd-btn.done small { color: var(--legs); }
+.hd-btn.next { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); color: var(--c); }
+body[data-view="home"] .round-track i.now { background: var(--next, var(--day)); }
+
 /* ---------- Drawers ---------- */
 .drawer {
   background: var(--surface);
@@ -595,7 +678,7 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 </head>
-<body>
+<body data-view="home">
 <div class="wrap">
   <header class="header">
     <div class="title-row">
@@ -605,16 +688,48 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
       </div>
       <button type="button" class="icon-pill" id="theme-btn" aria-label="Toggle theme" title="Toggle theme"></button>
     </div>
-    <div class="header-actions">
-      <button type="button" class="pill-btn" id="history-toggle" aria-expanded="false">
-        <span id="streak-pill">History</span>
-        <span class="streak-fire" id="streak-fire"></span>
-      </button>
-      <button type="button" class="pill-btn" id="maxes-toggle" aria-expanded="false">
-        <span class="pill-stack"><span class="pill-label">Maxes S / B / D</span><span class="pill-val" id="maxes-summary">130 / 120 / 170</span></span>
-      </button>
-    </div>
   </header>
+
+  <!-- Workout view: back to the menu -->
+  <div class="topbar" id="topbar">
+    <button type="button" class="back-btn" id="home-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      Menu
+    </button>
+    <span class="topbar-step" id="topbar-step"></span>
+  </div>
+
+  <!-- Menu (first screen when the app opens) -->
+  <section class="home" id="home" aria-label="Menu">
+    <div id="next-card"></div>
+    <div class="home-days" id="home-days" role="group" aria-label="This round"></div>
+  </section>
+
+  <!-- Collapsible Linear Stepper -->
+  <section class="stepper-card" aria-label="Cycle step">
+    <button type="button" class="stepper-toggle" id="stepper-toggle" aria-expanded="false" aria-controls="steps-body">
+      <div class="stepper-toggle-left">
+        <span class="stepper-pill" id="step-pill">DL 0</span>
+        <span class="stepper-label" id="step-heading"></span>
+      </div>
+      <span class="stepper-chev" id="stepper-chev">All rounds</span>
+    </button>
+    <div class="round-track" id="round-track" aria-hidden="true"></div>
+    <div class="steps-body hidden" id="steps-body">
+      <div class="steps-grid" id="steps-grid"></div>
+      <p class="stepper-note" id="step-note"></p>
+    </div>
+  </section>
+
+  <div class="header-actions">
+    <button type="button" class="pill-btn" id="history-toggle" aria-expanded="false">
+      <span id="streak-pill">History</span>
+      <span class="streak-fire" id="streak-fire"></span>
+    </button>
+    <button type="button" class="pill-btn" id="maxes-toggle" aria-expanded="false">
+      <span class="pill-stack"><span class="pill-label">Maxes S / B / D</span><span class="pill-val" id="maxes-summary">130 / 120 / 170</span></span>
+    </button>
+  </div>
 
   <!-- Maxes Drawer -->
   <section class="drawer hidden" id="maxes-drawer" aria-label="Max settings">
@@ -686,22 +801,6 @@ dialog.finish::backdrop { background: rgba(0,0,0,.55); }
       <button type="button" class="btn" id="clear-hist-btn">Clear history</button>
     </div>
     <div class="hist-list" id="hist-list"></div>
-  </section>
-
-  <!-- Collapsible Linear Stepper -->
-  <section class="stepper-card" aria-label="Cycle step">
-    <button type="button" class="stepper-toggle" id="stepper-toggle" aria-expanded="false" aria-controls="steps-body">
-      <div class="stepper-toggle-left">
-        <span class="stepper-pill" id="step-pill">DL 0</span>
-        <span class="stepper-label" id="step-heading"></span>
-      </div>
-      <span class="stepper-chev" id="stepper-chev">All rounds</span>
-    </button>
-    <div class="round-track" id="round-track" aria-hidden="true"></div>
-    <div class="steps-body hidden" id="steps-body">
-      <div class="steps-grid" id="steps-grid"></div>
-      <p class="stepper-note" id="step-note"></p>
-    </div>
   </section>
 
   <!-- 4 Clean Day Tabs -->
@@ -1085,13 +1184,14 @@ function toggleDrawer(which) {
     histD.classList.add("hidden");
     maxB.setAttribute("aria-expanded", String(show));
     histB.setAttribute("aria-expanded", "false");
+    if (show) maxD.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } else {
     const show = histD.classList.contains("hidden");
     histD.classList.toggle("hidden", !show);
     maxD.classList.add("hidden");
     histB.setAttribute("aria-expanded", String(show));
     maxB.setAttribute("aria-expanded", "false");
-    if (show) renderHistory();
+    if (show) { renderHistory(); histD.scrollIntoView({ behavior: "smooth", block: "start" }); }
   }
 }
 $("maxes-toggle").addEventListener("click", () => toggleDrawer("max"));
@@ -1386,6 +1486,7 @@ function paintClocks() {
     if (s) {
       const clockStr = formatClock(getSessionMs());
       $("sess-clock").textContent = clockStr;
+      if ($("home-clock")) $("home-clock").textContent = clockStr;
       dockS.classList.toggle("paused", !!s.pausedAt);
       $("sess-pause").textContent = s.pausedAt ? "▶" : "⏸";
       $("sess-pause").setAttribute("aria-label", s.pausedAt ? "Resume workout" : "Pause workout");
@@ -1540,6 +1641,7 @@ function renderHeaderAndStepper() {
   const firstStep = state.cycle > 1 ? 1 : 0;
   $("step-heading").innerHTML = `${S.title}<span>Round ${Math.max(1, state.step - firstStep + 1)} of ${STEPS.length - firstStep}</span>`;
   $("step-note").textContent = S.note;
+  $("topbar-step").textContent = `Cycle ${state.cycle} · ${S.short} · Round ${Math.max(1, state.step - firstStep + 1)} of ${STEPS.length - firstStep}`;
   $("round-track").style.gridTemplateColumns = `repeat(${STEPS.length - firstStep}, 1fr)`;
   $("round-track").innerHTML = STEPS.slice(firstStep).map(st => {
     const cls = [st.dl ? "dl" : "", doneDaysFor(st.id).size === 3 ? "done" : "", st.id === state.step ? "now" : ""].join(" ").trim();
@@ -1587,12 +1689,125 @@ function advanceDay() {
     state.step += 1;
     state.day = "legs";
   } else {
-    toggleDrawer("max");
-    $("maxes-drawer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setView("home");
+    if ($("maxes-drawer").classList.contains("hidden")) toggleDrawer("max");
     return;
   }
   save();
   renderAll();
+}
+
+// ---------- Menu (first screen) ----------
+let view = "home";
+function setView(v, fromPop) {
+  const changed = view !== v;
+  view = v;
+  document.body.dataset.view = v;
+  if (!fromPop) {
+    const inWorkoutEntry = !!(history.state && history.state.pbView === "workout");
+    if (v === "workout" && !inWorkoutEntry) history.pushState({ pbView: "workout" }, "");
+    if (v === "home" && inWorkoutEntry) history.back();
+  }
+  if (v === "home") renderHome();
+  if (changed) window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", e => {
+  setView(e.state && e.state.pbView === "workout" ? "workout" : "home", true);
+});
+$("home-btn").addEventListener("click", () => setView("home"));
+
+// The day the menu offers: the running workout, else the selected day if it is not saved yet, else the first open day of this round
+function upNext() {
+  if (state.session) return { step: state.session.step, day: state.session.day };
+  const done = doneDaysFor(state.step);
+  if (state.day !== "rest" && !done.has(state.day)) return { step: state.step, day: state.day };
+  return { step: state.step, day: ["legs", "push", "pull"].find(d => !done.has(d)) || "rest" };
+}
+
+function shortDate(iso) {
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
+function openDay(step, day, start) {
+  const s = state.session;
+  if (s && s.step === step && s.day === day) state.cycle = s.cycle;
+  state.step = step;
+  state.day = day;
+  save();
+  setView("workout");
+  renderAll();
+  if (start && !state.session && day !== "rest") startWorkoutSession();
+}
+
+function renderHome() {
+  const nx = upNext();
+  const S = STEPS[nx.step];
+  const live = !!state.session;
+  const last = state.history.length ? state.history[state.history.length - 1] : null;
+  const lastName = last ? (DAY_NAMES[last.dayKey] || String(last.day || "").split(" — ")[0]) : "";
+  const lastLine = last
+    ? `<p class="next-last">${last.date === todayISO() ? "Today" : "Last workout"}: <b>${esc(lastName)} ${esc(last.step || "")}</b> · ${shortDate(last.date)}${last.durationSec ? ` · ${Math.round(last.durationSec / 60)} min` : ""}</p>`
+    : "";
+  let html;
+
+  if (nx.day === "rest") {
+    const done = doneDaysFor(nx.step);
+    const isLast = nx.step === STEPS.length - 1;
+    html = `
+      <article class="next-card" style="--c: var(--rest)">
+        <div class="next-top"><span class="next-label">Up next</span><span class="badge${S.dl ? " dl" : ""}">${S.short}</span></div>
+        <h2 class="next-day">Rest</h2>
+        <p class="next-sub"><strong>${done.size === 3 ? `Round ${S.short} complete ✓` : `${done.size} of 3 workouts saved`}.</strong> ${isLast ? "Cycle done. Check your maxes before the next one." : `Then ${STEPS[nx.step + 1].short} · Legs.`}</p>
+        <div class="next-actions single"><button type="button" class="primary-btn" id="next-go">Open rest day</button></div>
+        ${lastLine}
+      </article>`;
+  } else {
+    const P = PLANS[S.rot][nx.day];
+    const focus = S.dl ? "Deload" : (P.title.split(" — ")[1] || "");
+    let mainHtml = "";
+    if (P.main) {
+      const spec = S.lifts[P.main.lift];
+      const workKg = roundBar(state.max[P.main.lift] * spec.pct);
+      mainHtml = `
+        <div class="next-main">
+          <span class="nm-name">${esc(P.main.name)}</span>
+          <span class="nm-kg">${fmt(workKg)}<small>kg</small></span>
+          <span class="nm-scheme">${spec.sets} × ${spec.reps} · ${Math.round(spec.pct * 100)}%</span>
+        </div>`;
+    }
+    const rest = P.ex.map(e => esc(e.name.replace(/^(Weighted|Seated|Standing|Machine|Cable|Barbell|Dumbbell) /, "")));
+    html = `
+      <article class="next-card" style="--c: var(${P.color})">
+        <div class="next-top">
+          <span class="next-label${live ? " live" : ""}">${live ? `In progress · <span id="home-clock">${formatClock(getSessionMs())}</span>` : "Up next"}</span>
+          <span class="badge${S.dl ? " dl" : ""}">${S.short}</span>
+        </div>
+        <h2 class="next-day">${DAY_NAMES[nx.day]}</h2>
+        <p class="next-sub">${focus ? `<strong>${focus}.</strong> ` : ""}${esc(P.subtitle)}</p>
+        ${mainHtml}
+        <p class="next-more">${P.main ? "Then " : ""}<b>${rest.length} exercises</b>: ${rest.join(", ")}</p>
+        <div class="next-actions${live ? " single" : ""}">
+          <button type="button" class="primary-btn" id="next-go">${live ? "Resume workout" : "Start workout"}</button>
+          ${live ? "" : `<button type="button" class="btn" id="next-peek">Preview</button>`}
+        </div>
+        ${lastLine}
+      </article>`;
+  }
+  $("next-card").innerHTML = html;
+  document.documentElement.style.setProperty("--next", nx.day === "rest" ? "var(--rest)" : `var(${PLANS[S.rot][nx.day].color})`);
+  $("next-go").addEventListener("click", () => openDay(nx.step, nx.day, true));
+  if ($("next-peek")) $("next-peek").addEventListener("click", () => openDay(nx.step, nx.day, false));
+
+  const doneNow = doneDaysFor(state.step);
+  $("home-days").innerHTML = DAY_ORDER.map(d => {
+    const isDone = doneNow.has(d);
+    const isNext = nx.step === state.step && nx.day === d;
+    return `<button type="button" class="hd-btn${isDone ? " done" : ""}${isNext ? " next" : ""}" data-day="${d}">
+      ${DAY_NAMES[d]}<small>${isDone ? "Done ✓" : (isNext ? (live ? "Live" : "Next") : (d === "rest" ? "Recover" : "Open"))}</small>
+    </button>`;
+  }).join("");
+  $("home-days").querySelectorAll(".hd-btn").forEach(b => b.addEventListener("click", () => openDay(state.step, b.dataset.day, false)));
 }
 
 let toastId = null;
@@ -2409,6 +2624,7 @@ function loadBackup(parsed, okMsg) {
 function renderAll() {
   renderHeaderAndStepper();
   renderSheet();
+  renderHome();
   if (!$("history-drawer").classList.contains("hidden")) renderHistory();
 }
 function syncUI() {
@@ -2549,6 +2765,7 @@ document.addEventListener("click", e => {
 });
 
 syncAutoRestBtn();
+history.replaceState({ pbView: "home" }, "");
 syncUI();
 </script>
 </body>
