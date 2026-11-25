@@ -1,5 +1,6 @@
-const CACHE = "pb-app-v15";
+const CACHE = "pb-app-v16";
 const FONT_CACHE = "pb-fonts-v1";
+const NET_TIMEOUT = 2500;
 const ASSETS = [
   "./",
   "./index.html",
@@ -42,18 +43,25 @@ self.addEventListener("fetch", e => {
   }
 
   if (url.origin !== self.location.origin) return;
-  // Network-first so Vercel updates apply immediately, falling back to cache offline.
+  // Network first so Vercel updates apply right away, but a gym basement with one bar of
+  // signal never waits more than NET_TIMEOUT: the saved copy opens instead.
   // Only good responses are cached, so a server error never replaces the working copy.
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-          return res;
-        }
-        return caches.match(e.request).then(r => r || res);
-      })
-      .catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
-  );
+  const network = fetch(e.request).then(res => {
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copy));
+    }
+    return res;
+  });
+  e.waitUntil(network.catch(() => {}));
+  e.respondWith((async () => {
+    const cached = await caches.match(e.request);
+    if (cached) {
+      const timeout = new Promise(r => setTimeout(() => r(null), NET_TIMEOUT));
+      const res = await Promise.race([network.catch(() => null), timeout]);
+      return res && res.ok ? res : cached;
+    }
+    try { return await network; }
+    catch { return (await caches.match("./index.html")) || Response.error(); }
+  })());
 });

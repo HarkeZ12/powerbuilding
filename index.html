@@ -1435,6 +1435,17 @@ let state = (() => {
   } catch { return defaultState(); }
 })();
 
+// Old entries without an id could not be deleted; give every history entry one
+function ensureIds(st) {
+  if (st && Array.isArray(st.history)) st.history.forEach((h, i) => { if (h && h.id == null) h.id = (Date.parse(h.date) || 0) + i + 1; });
+  return st;
+}
+ensureIds(state);
+const isoOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+// A workout still "running" after 6 hours was almost surely never finished
+const STALE_MS = 6 * 3600 * 1000;
+const sessionStale = () => !!(state.session && Date.now() - state.session.startedAt > STALE_MS);
+
 const $ = id => document.getElementById(id);
 const IC = {
   check: '<path d="M20 6 9 17l-5-5"/>',
@@ -1546,6 +1557,14 @@ $("close-settings-btn").addEventListener("click", () => toggleDrawer("settings")
       renderAll();
     }
   });
+  el.addEventListener("change", () => {
+    const v = parseNum(el.value);
+    if (!(v >= 20 && v <= 500)) {
+      el.value = state.max[k];
+      $("max-toast").textContent = "Maxes must be between 20 and 500 kg.";
+      setTimeout(() => { $("max-toast").textContent = ""; }, 3500);
+    }
+  });
 });
 
 function finishCycle(addWeight) {
@@ -1654,17 +1673,28 @@ function deloadAccessoryKg(rawKg) {
   const step = n < 15 ? 1 : 2.5;
   return String(Math.max(step, Math.round(target / step) * step));
 }
+// Last time this exercise was logged, never counting the day you are looking at.
+// A session from the same A/B rotation wins (rep ranges differ between A and B).
 function lastLogged(exId, skipDeload = true) {
+  const cur = STEPS[state.step] || {};
+  const curPlan = PLANS[cur.rot] && PLANS[cur.rot][state.day];
+  const isSelf = h => h.cycle === state.cycle && h.step === cur.short && matchesDayEntry(h, state.day, curPlan ? curPlan.title : "");
+  const rotOf = short => (STEPS.find(st => st.short === short) || {}).rot;
+  let fallback = null;
   for (let i = state.history.length - 1; i >= 0; i--) {
     const h = state.history[i];
     if (skipDeload && isDeloadStep(h.step)) continue;
+    if (isSelf(h)) continue;
     const it = h.items.find(x => x.id === exId && ((x.sets && x.sets.length) || x.kg || x.reps));
     if (it) {
       const summary = it.summary || (it.sets && it.sets.length ? formatSetsSummary(it.sets) : `${it.kg ? fmt(it.kg) + " kg" : ""}${it.kg && it.reps ? " × " : ""}${it.reps || ""}`);
-      return { date: h.date, sets: it.sets || null, summary, kg: it.kg || "", reps: it.reps || "" };
+      const sameRot = rotOf(h.step) === cur.rot;
+      const res = { date: h.date, sets: it.sets || null, summary, kg: it.kg || "", reps: it.reps || "", sameRot };
+      if (sameRot) return res;
+      if (!fallback) fallback = res;
     }
   }
-  return null;
+  return fallback;
 }
 
 // Plates & Warmup
@@ -1795,6 +1825,7 @@ function paintClocks() {
     const rem = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
     if (rem === 0) {
       timerEnd = 0;
+      storeTimer();
       timerFlash = true;
       clearTimeout(flashId);
       flashId = setTimeout(() => { timerFlash = false; paintClocks(); }, 6000);
@@ -1866,16 +1897,22 @@ async function syncWakeLock() {
   wakeBusy = false;
 }
 
+const TIMER_KEY = "harke-pb-timer";
+function storeTimer() {
+  try { if (timerEnd) localStorage.setItem(TIMER_KEY, String(timerEnd)); else localStorage.removeItem(TIMER_KEY); } catch {}
+}
 function startTimer(sec) {
   wakeAudio();
   timerEnd = Date.now() + sec * 1000;
   timerFlash = false; clearTimeout(flashId);
+  storeTimer();
   paintClocks();
 }
 function stopTimer() {
   sleepAudio();
   timerEnd = 0;
   timerFlash = false; clearTimeout(flashId);
+  storeTimer();
   paintClocks();
 }
 
@@ -1933,7 +1970,7 @@ function adoptStoredState() {
   try {
     const p = JSON.parse(raw);
     if (!validBackup(p)) return;
-    state = Object.assign(defaultState(), p);
+    state = ensureIds(Object.assign(defaultState(), p));
     const hadFinishOpen = $("finish-dlg").open;
     if (hadFinishOpen) closeFinishSheet();
     syncUI();
@@ -1942,8 +1979,13 @@ function adoptStoredState() {
 }
 window.addEventListener("storage", e => { if (e.key === STORE_KEY) adoptStoredState(); });
 
+let renderedDay = todayISO();
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) { wakeRefused = false; adoptStoredState(); }
+  if (!document.hidden) {
+    wakeRefused = false;
+    adoptStoredState();
+    if (todayISO() !== renderedDay) { renderedDay = todayISO(); renderAll(); }
+  }
   paintClocks();
 });
 
@@ -2032,6 +2074,10 @@ document.querySelectorAll(".day-btn").forEach(btn => {
 });
 
 function advanceDay() {
+  if (state.session && state.day === "rest") {
+    flashToast(`Finish or discard the running ${DAY_NAMES[state.session.day]} workout first`);
+    return;
+  }
   todayOpen = false;
   const idx = DAY_ORDER.indexOf(state.day);
   if (idx < DAY_ORDER.length - 1) {
@@ -2100,6 +2146,22 @@ function openDay(step, day, start, cycle) {
   setView("workout");
   renderAll();
   if (start && !state.session && day !== "rest") startWorkoutSession();
+  else if (start && state.session && state.session.pausedAt && isViewingActiveSession()) togglePauseSession();
+}
+
+// Round finished: move on to the next round's Legs without leaving the menu
+function goNextRound() {
+  if (state.session) { flashToast(`Finish or discard the running ${DAY_NAMES[state.session.day]} workout first`); return; }
+  if (state.step >= STEPS.length - 1) {
+    if ($("maxes-drawer").classList.contains("hidden")) toggleDrawer("max");
+    return;
+  }
+  state.step += 1;
+  state.day = "legs";
+  homePick = null;
+  save();
+  renderAll();
+  window.scrollTo(0, 0);
 }
 
 // ---------- Motivation line on the menu (one per day, coloured like the day) ----------
@@ -2214,7 +2276,7 @@ function renderHome() {
   const otherLive = !!(sess && !live); // a workout is running, but the card shows another day
   const doneHere = doneDaysFor(nx.step).has(nx.day);
   const label = picked ? (doneHere ? "Selected · done" : "Selected") : "Up next";
-  const last = state.history.length ? state.history[state.history.length - 1] : null;
+  const last = state.history.reduce((a, h) => (!a || (h.date || "") > (a.date || "") || ((h.date || "") === (a.date || "") && h.id > a.id)) ? h : a, null);
   const lastName = last ? (DAY_NAMES[last.dayKey] || String(last.day || "").split(" — ")[0]) : "";
   const lastLine = last
     ? `<p class="next-last">${last.date === todayISO() ? "Today" : "Last workout"}: <b>${esc(lastName)} ${esc(last.step || "")}</b> · ${shortDate(last.date)}${last.durationSec ? ` · ${Math.round(last.durationSec / 60)} min` : ""}</p>`
@@ -2229,7 +2291,14 @@ function renderHome() {
         <div class="next-top"><span class="next-label">${label}</span><span class="badge${S.dl ? " dl" : ""}">${S.short}</span></div>
         <h2 class="next-day">Rest</h2>
         <p class="next-sub"><strong>${done.size === 3 ? `Round ${S.short} complete` : `${done.size} of 3 workouts saved`}.</strong> ${isLast ? "Cycle done. Check your maxes before the next one." : `Then ${STEPS[nx.step + 1].short} · Legs.`}</p>
-        <div class="next-actions single"><button type="button" class="primary-btn" id="next-go">Open rest day</button></div>
+        <div class="next-actions">
+          ${sess
+            ? `<button type="button" class="primary-btn" id="next-resume" style="--c: var(${PLANS[STEPS[sess.step].rot][sess.day].color})">Back to ${DAY_NAMES[sess.day]}</button>`
+            : done.size === 3
+              ? `<button type="button" class="primary-btn" id="next-round">${isLast ? "Open maxes" : `Start ${STEPS[nx.step + 1].short} · Legs`}</button>`
+              : `<button type="button" class="primary-btn" id="next-go">Open rest day</button>`}
+          ${sess || done.size === 3 ? `<button type="button" class="btn" id="next-peek">Rest day</button>` : ""}
+        </div>
         ${lastLine}
       </article>`;
   } else {
@@ -2264,18 +2333,20 @@ function renderHome() {
     html = `
       <article class="next-card" style="--c: var(${P.color})">
         <div class="next-top">
-          <span class="next-label${live ? (paused ? " live paused" : " live") : ""}"${live ? ' id="home-live-label"' : ""}>${live ? `<span id="home-live-state">${paused ? "Paused" : "In progress"}</span> · <span id="home-clock">${formatClock(getSessionMs())}</span>` : label}</span>
+          <span class="next-label${live ? (paused ? " live paused" : " live") : ""}"${live && !sessionStale() ? ' id="home-live-label"' : ""}>${live ? (sessionStale() ? `Unfinished · started ${shortDate(isoOf(sess.startedAt))}` : `<span id="home-live-state">${paused ? "Paused" : "In progress"}</span> · <span id="home-clock">${formatClock(getSessionMs())}</span>`) : label}</span>
           <span class="badge${S.dl ? " dl" : ""}">${S.short}</span>
         </div>
         <h2 class="next-day">${DAY_NAMES[nx.day]}</h2>
         <p class="next-sub">${focus ? `<strong>${focus}.</strong> ` : ""}${esc(P.subtitle)}</p>
         ${mainHtml}
         <ol class="next-list">${listHtml}</ol>
-        <div class="next-actions${live ? " single" : ""}">
+        <div class="next-actions${live || (doneHere && !otherLive) ? " single" : ""}">
           ${otherLive
             ? `<button type="button" class="primary-btn" id="next-resume" style="--c: var(${PLANS[STEPS[sess.step].rot][sess.day].color})">Back to ${DAY_NAMES[sess.day]}</button>`
-            : `<button type="button" class="primary-btn" id="next-go">${live ? "Resume workout" : (doneHere ? "Start again" : "Start workout")}</button>`}
-          ${live ? "" : `<button type="button" class="btn" id="next-peek">Preview</button>`}
+            : doneHere && !live
+              ? `<button type="button" class="primary-btn" id="next-peek">Open saved workout</button>`
+              : `<button type="button" class="primary-btn" id="next-go">${live ? (sessionStale() ? "Finish or discard it" : "Resume workout") : "Start workout"}</button>`}
+          ${live || (doneHere && !otherLive) ? "" : `<button type="button" class="btn" id="next-peek">Preview</button>`}
         </div>
         ${lastLine}
       </article>`;
@@ -2287,6 +2358,7 @@ function renderHome() {
   if ($("next-go")) $("next-go").addEventListener("click", () => openDay(nx.step, nx.day, true, nx.cycle));
   if ($("next-resume")) $("next-resume").addEventListener("click", () => openDay(sess.step, sess.day, false, sess.cycle));
   if ($("next-peek")) $("next-peek").addEventListener("click", () => openDay(nx.step, nx.day, false, nx.cycle));
+  if ($("next-round")) $("next-round").addEventListener("click", goNextRound);
 
   const doneNow = doneDaysFor(state.step);
   $("home-days").innerHTML = DAY_ORDER.map(d => {
@@ -2429,7 +2501,7 @@ function saveWorkout(finishLive) {
     const tmpl = exTemplateRows(ex, setsCount, prev, !!S.dl);
     const sets = getExerciseSets(ex.id, tmpl);
     const logged = sets.filter(s => s.done && parseInt(s.reps, 10) > 0).map(s => ({
-      kg: s.kg || "",
+      kg: Number.isFinite(parseNum(s.kg)) ? s.kg : "",
       reps: s.reps || "",
       tag: s.tag || ""
     }));
@@ -2458,14 +2530,18 @@ function saveWorkout(finishLive) {
   }
 
   const prs = detectSessionPRs();
-  const durationSec = (finishLive && isViewingActiveSession()) ? Math.round(getSessionMs() / 1000) : 0;
+  const liveHere = finishLive && isViewingActiveSession();
+  const stale = liveHere && sessionStale();
+  // A forgotten workout keeps no duration (it would read 20 h); it is filed under the day it started
+  const durationSec = liveHere && !stale ? Math.round(getSessionMs() / 1000) : 0;
+  const startedDay = liveHere ? isoOf(state.session.startedAt) : "";
   const volumeKg = calcVolumeKg(items);
   const today = todayISO();
   const idx = existingSessionIdx(today, state.cycle, S.short, P.title, state.day);
   const prevDur = idx >= 0 ? (state.history[idx].durationSec || 0) : 0;
   const record = {
     id: idx >= 0 ? state.history[idx].id : Date.now(),
-    date: idx >= 0 ? state.history[idx].date : today,
+    date: idx >= 0 ? state.history[idx].date : (startedDay || today),
     cycle: state.cycle,
     step: S.short,
     dayKey: state.day,
@@ -2525,22 +2601,25 @@ function updateDockButtons() {
     const P = PLANS[S.rot][state.day];
     const alreadySaved = existingSessionIdx(todayISO(), state.cycle, S.short, P.title, state.day) >= 0;
     const hasDraft = hasAnyLoggedSetOnCurrentDay();
-    saveBtn.textContent = "Start workout";
-    quickBtn.classList.toggle("hidden", !(hasDraft || alreadySaved));
-    quickBtn.textContent = alreadySaved ? "Update" : "Save";
+    saveBtn.textContent = alreadySaved ? "Update saved workout" : "Start workout";
+    quickBtn.classList.toggle("hidden", alreadySaved || !hasDraft);
+    quickBtn.textContent = "Save";
   }
 }
 
 // Double progression check: did every prescribed set hit the top of the rep range last non-deload session?
 function hitTopOfRange(ex, prev) {
-  if (!prev || !Array.isArray(prev.sets) || prev.sets.length < ex.sets) return null;
+  if (!prev || !prev.sameRot || !Array.isArray(prev.sets) || prev.sets.length < ex.sets) return null;
   const nums = String(ex.reps).match(/\d+/g);
   if (!nums || !nums.length) return null;
   const top = Number(nums[nums.length - 1]);
   if (!(top > 0)) return null;
   const working = prev.sets.slice(0, ex.sets);
   if (!working.every(s => parseInt(s.reps, 10) >= top)) return null;
-  const kgVal = working.map(s => parseNum(s.kg)).find(n => Number.isFinite(n) && n > 0) || 0;
+  // Every set must be at least as heavy as the first one (a drop set did not earn the bump)
+  const kgs = working.map(s => parseNum(s.kg));
+  const kgVal = Number.isFinite(kgs[0]) && kgs[0] > 0 ? kgs[0] : 0;
+  if (kgVal && !kgs.every(k => Number.isFinite(k) && k >= kgVal - 1e-9)) return null;
   return { sets: working.length, top, kg: kgVal };
 }
 
@@ -2601,7 +2680,7 @@ function renderSheet() {
   if (state.day === "rest") {
     document.documentElement.style.setProperty("--day", "var(--rest)");
     const isLast = state.step === STEPS.length - 1;
-    const extraRest = state.fatigue === "all" || (state.fatigue === "afterB" && S.rot === "B" && !S.dl);
+    const extraRest = !S.dl && (state.fatigue === "all" || (state.fatigue === "afterB" && S.rot === "B"));
     const nextLabel = isLast ? "Open maxes for next cycle" : `${extraRest ? "After 2 rest days: " : "Next: "}${STEPS[state.step + 1].short} · Legs →`;
     sheet.innerHTML = `
       <div class="sheet-head">
@@ -2609,7 +2688,7 @@ function renderSheet() {
           <h2>Rest Day</h2>
           <p>This is where muscle grows and your CNS and tendons recover.</p>
         </div>
-        <span class="badge">${S.short}</span>
+        <span class="badge${S.dl ? " dl" : ""}">${S.short}</span>
       </div>
       <div class="rest-content">
         <div class="rest-summary">
@@ -2765,7 +2844,7 @@ function renderSheet() {
       ? `<div class="prog-hint">${ic("up")}Hit ${bump.sets}×${bump.top}${bump.kg ? ` @ ${fmt(bump.kg)} kg` : ""} last time — add weight</div>`
       : "";
 
-    todayRows.push({ id: ex.id, name: ex.name, done: doneCount, total: sets.length });
+    todayRows.push({ id: ex.id, name: ex.name, done: doneCount, total: sets.length, optional: !!ex.optional });
     html += `
       <div class="ex-card${allDone ? " done" : ""}" id="ex-${ex.id}" data-id="${ex.id}" data-rest="${parseRestSeconds(ex.rest)}">
         <div class="ex-card-head">
@@ -2797,13 +2876,15 @@ function renderSheet() {
     </div>`;
 
   const calcTodaySummary = () => {
-    const doneEx = todayRows.filter(r => r.total > 0 && r.done === r.total).length;
-    const doneSets = todayRows.reduce((s, r) => s + r.done, 0);
-    const totalSets = todayRows.reduce((s, r) => s + r.total, 0);
+    const counted = todayRows.filter(r => !(r.optional && r.done === 0));
+    const doneEx = counted.filter(r => r.total > 0 && r.done === r.total).length;
+    const exCount = counted.length;
+    const doneSets = counted.reduce((s, r) => s + r.done, 0);
+    const totalSets = counted.reduce((s, r) => s + r.total, 0);
     const pct = totalSets ? Math.round(doneSets / totalSets * 100) : 0;
     const all = totalSets > 0 && doneSets === totalSets;
     const cls = ["today-toggle", all ? "all" : (doneSets > 0 ? "part" : "")].filter(Boolean).join(" ");
-    return { doneEx, doneSets, totalSets, pct, all, cls };
+    return { doneEx, exCount, doneSets, totalSets, pct, all, cls };
   };
   const ts = calcTodaySummary();
 
@@ -2812,7 +2893,7 @@ function renderSheet() {
       <button type="button" class="${ts.cls}" id="today-toggle" aria-expanded="${todayOpen}" aria-controls="today-list" style="--p:${ts.pct}">
         <span class="today-mark" id="today-sum-mark" aria-hidden="true">${ts.all ? ic("check") : ""}</span>
         <span>Exercises</span>
-        <span class="today-sub" id="today-sum-count">${ts.doneEx}/${todayRows.length} · ${ts.doneSets}/${ts.totalSets} sets</span>
+        <span class="today-sub" id="today-sum-count">${ts.doneEx}/${ts.exCount} · ${ts.doneSets}/${ts.totalSets} sets</span>
         <span class="row-chev">${ic("chevron")}</span>
       </button>
       <div class="today-list${todayOpen ? "" : " hidden"}" id="today-list">
@@ -2911,7 +2992,7 @@ function renderSheet() {
         todayToggleBtn.className = sNow.cls;
         todayToggleBtn.style.setProperty("--p", sNow.pct);
         $("today-sum-mark").innerHTML = sNow.all ? ic("check") : "";
-        $("today-sum-count").textContent = `${sNow.doneEx}/${todayRows.length} · ${sNow.doneSets}/${sNow.totalSets} sets`;
+        $("today-sum-count").textContent = `${sNow.doneEx}/${sNow.exCount} · ${sNow.doneSets}/${sNow.totalSets} sets`;
       }
       updateDockButtons();
     };
@@ -2924,6 +3005,7 @@ function renderSheet() {
           const cleaned = inp.dataset.sf === "kg" ? cleanDec(inp.value) : inp.value.replace(/[^0-9]/g, "");
           if (cleaned !== inp.value) inp.value = cleaned;
           sets[idx][inp.dataset.sf] = cleaned;
+          if (sets[idx].auto) { delete sets[idx].auto[inp.dataset.sf]; if (!sets[idx].auto.kg && !sets[idx].auto.reps) delete sets[idx].auto; }
           // A ticked set whose reps were cleared is no longer done
           if (sets[idx].done && !(parseInt(sets[idx].reps, 10) > 0)) {
             sets[idx].done = false;
@@ -2943,31 +3025,46 @@ function renderSheet() {
         const sets = getExerciseSets(exId, tmpl);
         const nextDone = !sets[idx].done;
         sets[idx].done = nextDone;
+        const kgInp = tr.querySelector("[data-sf='kg']");
+        const repsInp = tr.querySelector("[data-sf='reps']");
         if (nextDone) {
-          const kgInp = tr.querySelector("[data-sf='kg']");
-          const repsInp = tr.querySelector("[data-sf='reps']");
+          if (sets[idx].kg && !Number.isFinite(parseNum(sets[idx].kg))) {
+            sets[idx].done = false;
+            kgInp.focus();
+            flashToast("Check the kg, it isn't a number");
+            return;
+          }
+          const auto = {};
           if (!sets[idx].kg) {
             const fallbackKg = tr.dataset.tkg || (idx > 0 ? sets[idx - 1].kg : "");
-            if (fallbackKg) { sets[idx].kg = fallbackKg; kgInp.value = fallbackKg; }
+            if (fallbackKg) { sets[idx].kg = fallbackKg; kgInp.value = fallbackKg; auto.kg = true; }
           }
           if (!sets[idx].reps) {
             const fallbackReps = tr.dataset.treps || (idx > 0 ? sets[idx - 1].reps : "");
             if (fallbackReps && /^\d+$/.test(fallbackReps)) {
               sets[idx].reps = fallbackReps;
               repsInp.value = fallbackReps;
+              auto.reps = true;
             }
           }
           if (!(parseInt(sets[idx].reps, 10) > 0)) {
             sets[idx].done = false;
+            if (auto.kg) { sets[idx].kg = ""; kgInp.value = ""; }
             (sets[idx].kg ? repsInp : kgInp).focus();
             flashToast(sets[idx].kg ? "Type the reps first" : "Type the kg and reps first");
             return;
           }
+          if (auto.kg || auto.reps) sets[idx].auto = auto; else delete sets[idx].auto;
           if (card === heroCard && resetHeroPlates) resetHeroPlates();
           lastTickedExId = exId;
-          if (state.autoRest && state.session && !state.session.pausedAt) {
+          if (state.autoRest && state.session && !state.session.pausedAt && isViewingActiveSession()) {
             startTimer(restSec);
           }
+        } else if (sets[idx].auto) {
+          // Unticking gives back the empty fields, so a later max change still shows the new weight
+          if (sets[idx].auto.kg) { sets[idx].kg = ""; kgInp.value = ""; }
+          if (sets[idx].auto.reps) { sets[idx].reps = ""; repsInp.value = ""; }
+          delete sets[idx].auto;
         }
         saveExerciseSets(exId, sets);
         tr.classList.toggle("done", nextDone);
@@ -3063,13 +3160,21 @@ function exerciseRuns(exId) {
   });
   return runs.sort((a, b) => (b.h.date || "").localeCompare(a.h.date || "") || b.h.id - a.h.id);
 }
+// Estimated 1RM, so 95 kg × 8 beats 100 kg × 1. Sets without weight compare by reps.
+const e1rm = (kg, reps) => kg * (1 + reps / 30);
+function setBeats(a, b) {
+  if (!b) return true;
+  if (a.kg > 0 && b.kg > 0) return e1rm(a.kg, a.reps) > e1rm(b.kg, b.reps) + 1e-9;
+  if (a.kg > 0 !== b.kg > 0) return a.kg > 0;
+  return a.reps > b.reps;
+}
 function bestSet(runs) {
   let best = null;
   runs.forEach(({ h, it }) => (it.sets || []).forEach(st => {
     const kg = parseNum(st.kg), reps = parseInt(st.reps, 10);
     if (!(reps > 0)) return;
-    const k = Number.isFinite(kg) ? kg : 0;
-    if (!best || k > best.kg || (k === best.kg && reps > best.reps)) best = { kg: k, reps, date: h.date };
+    const cand = { kg: Number.isFinite(kg) && kg > 0 ? kg : 0, reps, date: h.date };
+    if (setBeats(cand, best)) best = cand;
   }));
   return best;
 }
@@ -3169,9 +3274,12 @@ function renderChart() {
 $("add-ms-btn").addEventListener("click", () => {
   const date = $("ms-date").value || todayISO();
   const label = date.slice(0, 7);
-  const sq = parseNum($("ms-sq").value) || 0;
-  const bp = parseNum($("ms-bp").value) || 0;
-  const dl = parseNum($("ms-dl").value) || 0;
+  const vals = ["ms-sq", "ms-bp", "ms-dl"].map(id => { const raw = cleanDec($(id).value); return raw ? parseNum(raw) : 0; });
+  if (vals.some(v => !Number.isFinite(v) || (v !== 0 && (v < 20 || v > 500)))) {
+    alert("Each max must be between 20 and 500 kg (or left empty).");
+    return;
+  }
+  const [sq, bp, dl] = vals;
   if (!sq && !bp && !dl) return;
   const ok = commitChange(() => {
     state.milestones.push({ label, date, squat: sq, bench: bp, dead: dl });
@@ -3183,8 +3291,12 @@ $("add-ms-btn").addEventListener("click", () => {
 });
 
 $("clear-hist-btn").addEventListener("click", () => {
-  if (!state.history.length || !confirm("Delete all saved workouts?")) return;
-  if (!commitChange(() => { state.history = []; })) return;
+  if (!state.history.length || !confirm("Delete all saved workouts?\n\nTicks on those days are cleared too. This can't be undone.")) return;
+  if (!commitChange(() => {
+    state.history = [];
+    const s = state.session, liveKey = s ? `c${s.cycle}-s${s.step}-${s.day}` : "";
+    Object.keys(state.drafts).forEach(k => { if (k !== liveKey) delete state.drafts[k]; });
+  })) return;
   renderAll();
   renderHistory();
 });
@@ -3250,8 +3362,12 @@ function validBackup(p) {
   if (p.notes !== undefined && !(isObj(p.notes) && Object.values(p.notes).every(v => typeof v === "string" && v.length <= 240))) return false;
   if (p.batterySaver !== undefined && typeof p.batterySaver !== "boolean") return false;
   if (p.theme !== undefined && !["", "light", "dark"].includes(p.theme)) return false;
+  if (p.fatigue !== undefined && !["off", "afterB", "all"].includes(p.fatigue)) return false;
+  if (p.minPlate !== undefined && ![2.5, 1.25].includes(Number(p.minPlate))) return false;
   if (p.session != null && !(typeof p.session === "object" && Number.isInteger(p.session.cycle) && Number.isInteger(p.session.step) && p.session.step >= 0 &&
-      p.session.step < STEPS.length && DAY_ORDER.includes(p.session.day) && typeof p.session.startedAt === "number")) return false;
+      p.session.step < STEPS.length && DAY_ORDER.includes(p.session.day) && Number.isFinite(p.session.startedAt) &&
+      (p.session.pausedMs === undefined || Number.isFinite(p.session.pausedMs)) &&
+      (p.session.pausedAt == null || Number.isFinite(p.session.pausedAt)))) return false;
   return true;
 }
 function loadBackup(parsed, okMsg) {
@@ -3262,8 +3378,14 @@ function loadBackup(parsed, okMsg) {
     return;
   }
   const before = state;
-  state = Object.assign(defaultState(), parsed);
+  state = ensureIds(Object.assign(defaultState(), parsed));
   if (!save()) { state = before; $("sync-toast").textContent = "Could not save the backup on this phone. Nothing was changed."; return; }
+  stopTimer();
+  homePick = null;
+  if (state.session && !sessionStale()) {
+    state.cycle = state.session.cycle; state.step = state.session.step; state.day = state.session.day;
+    save();
+  }
   syncUI();
   $("sync-toast").textContent = okMsg;
 }
@@ -3290,9 +3412,15 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   });
 }
 
+function currentDaySaved() {
+  if (state.day === "rest") return false;
+  const S = STEPS[state.step];
+  return existingSessionIdx(todayISO(), state.cycle, S.short, PLANS[S.rot][state.day].title, state.day) >= 0;
+}
 $("save-btn").addEventListener("click", () => {
   if (!state.session) {
-    startWorkoutSession();
+    if (currentDaySaved()) openFinishSheet(false);
+    else startWorkoutSession();
   } else if (isViewingActiveSession()) {
     openFinishSheet(true);
   } else {
@@ -3328,7 +3456,7 @@ function detectSessionPRs() {
     if (!prevBest) return;
     const curBest = bestSet([{ h: { date: todayISO() }, it: { sets: loggedSets } }]);
     if (!curBest) return;
-    if (curBest.kg > prevBest.kg || (curBest.kg === prevBest.kg && curBest.reps > prevBest.reps)) {
+    if (setBeats(curBest, prevBest)) {
       const label = curBest.kg > 0 ? `${fmt(curBest.kg)} kg × ${curBest.reps}` : `${curBest.reps} reps`;
       prs.push({ name, label });
     }
@@ -3377,8 +3505,9 @@ function openFinishSheet(live) {
   const alreadySaved = existingSessionIdx(todayISO(), state.cycle, S.short, P.title, state.day) >= 0;
 
   $("finish-title").textContent = live ? `Finish ${DAY_NAMES[state.day]}?` : `Save ${DAY_NAMES[state.day]}?`;
+  const staleNow = live && sessionStale();
   $("finish-stats").innerHTML = `
-    <div><small>Time</small><b>${live ? formatClock(getSessionMs()) : "–"}</b></div>
+    <div><small>Time</small><b>${live && !staleNow ? formatClock(getSessionMs()) : "–"}</b></div>
     <div><small>Sets done</small><b>${doneSets}/${totalSets}</b></div>
     <div><small>Exercises</small><b>${rows.length - missing.length}/${rows.length}</b></div>`;
   $("finish-missing").innerHTML = missing.length
@@ -3393,6 +3522,7 @@ function openFinishSheet(live) {
       <ul>${prs.map(p => `<li><span>${esc(p.name)}</span><b>${esc(p.label)}</b></li>`).join("")}</ul>
     </div>`);
   }
+  if (staleNow) $("finish-missing").insertAdjacentHTML("afterbegin", `<p class="finish-warn">This workout was started ${shortDate(isoOf(state.session.startedAt))} and never finished. It is saved under that day, without a duration.</p>`);
   if (skippedOptional.length) $("finish-missing").insertAdjacentHTML("beforeend", `<p class="finish-ok">Optional, not done: ${skippedOptional.map(r => esc(r.name)).join(", ")}.</p>`);
   if (unconfirmed) $("finish-missing").insertAdjacentHTML("beforeend", `<p class="finish-warn">${unconfirmed === 1 ? "1 set has" : `${unconfirmed} sets have`} numbers typed in but no ✓. Only ✓ sets are saved.</p>`);
   const saveBtn = $("finish-save");
@@ -3452,6 +3582,7 @@ $("dock-add30").addEventListener("click", e => {
   e.stopPropagation();
   if (timerEnd > Date.now()) {
     timerEnd += 30000;
+    storeTimer();
     paintClocks();
   } else {
     startTimer(30);
@@ -3505,6 +3636,7 @@ document.addEventListener("click", e => {
   }
 });
 
+try { const t = Number(localStorage.getItem(TIMER_KEY)); if (t > Date.now()) timerEnd = t; else localStorage.removeItem(TIMER_KEY); } catch {}
 $("rest-menu-btn").innerHTML = `${ic("timer")}Rest`;
 $("settings-btn").innerHTML = ic("gear");
 $("history-ic").innerHTML = ic("history");
@@ -3513,7 +3645,7 @@ document.querySelectorAll(".row-chev").forEach(el => { el.innerHTML = ic("chevro
 $("sess-pause").innerHTML = ic("pause");
 syncAutoRestBtn();
 history.replaceState({ pbView: "home" }, "");
-if (state.session) {
+if (state.session && !sessionStale()) {
   state.cycle = state.session.cycle;
   state.step = state.session.step;
   state.day = state.session.day;
