@@ -65,8 +65,8 @@
     --ink: #eef1fb;
     --muted: #a4adca;
     --line: #2a3358;
-    --glass: rgba(20, 25, 52, .52);
-    --glass2: rgba(20, 25, 52, .30);
+    --glass: rgba(16, 21, 44, .48);
+    --glass2: rgba(16, 21, 44, .26);
     --glass-w1: rgba(22, 28, 58, .80);
     --glass-w2: rgba(22, 28, 58, .68);
     --glass-strong: rgba(24, 30, 62, .88);
@@ -100,8 +100,8 @@
   --ink: #eef1fb;
   --muted: #a4adca;
   --line: #2a3358;
-  --glass: rgba(20, 25, 52, .52);
-  --glass2: rgba(20, 25, 52, .30);
+  --glass: rgba(16, 21, 44, .48);
+  --glass2: rgba(16, 21, 44, .26);
   --glass-w1: rgba(22, 28, 58, .80);
   --glass-w2: rgba(22, 28, 58, .68);
   --glass-strong: rgba(24, 30, 62, .88);
@@ -836,6 +836,34 @@ body::after {
 }
 body { background: var(--paper); }
 
+/* Underground gym photography behind the dark menu only (calm orbs on workout & light theme) */
+.menu-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+.menu-bg-art {
+  max-width: 780px; height: 100%; margin: 0 auto;
+  background-image: var(--home-bg, url("./bg-legs.webp"));
+  background-size: cover; background-position: center 14%; background-repeat: no-repeat;
+  opacity: .68;
+}
+@media (min-width: 781px) {
+  .menu-bg-art {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+}
+.menu-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(65% 48% at 14% 8%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(8, 12, 26, .20) 0%, rgba(8, 12, 26, .46) 56%, rgba(10, 15, 34, .90) 100%);
+}
+body[data-view="workout"] .menu-bg,
+:root[data-theme="light"] .menu-bg { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .menu-bg { display: none; }
+}
+
 /* Panels: inner boxes that used the page colour become a soft inset of the glass */
 .next-card, .hero, .ex-list, .header-actions, .drawer, .rest-content, .dock, dialog.finish, .today-list { --bg: var(--card-inset); }
 .next-card, .header-actions, .drawer, .icon-pill, .back-btn, .hero, .ex-list, .rest-content, .days, .today-toggle, .today-list {
@@ -845,7 +873,7 @@ body { background: var(--paper); }
 }
 body[data-view="home"] :is(.next-card, .header-actions, .drawer, .icon-pill) {
   background: linear-gradient(145deg, var(--glass), var(--glass2));
-  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(13px) saturate(1.55); backdrop-filter: blur(13px) saturate(1.55);
 }
 .next-card { border-radius: 24px; box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge-soft), 0 24px 60px -28px color-mix(in srgb, var(--c) 60%, rgba(20, 20, 60, .5)); }
 .days { padding: 4px; box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge-soft); }
@@ -936,6 +964,7 @@ body[data-view="workout"]::after { display: none; }
 </style>
 </head>
 <body data-view="home">
+<div class="menu-bg" aria-hidden="true"><div class="menu-bg-art"></div></div>
 <div class="wrap">
   <header class="header">
     <div class="title-row">
@@ -2251,6 +2280,7 @@ function renderHome() {
   $("next-card").innerHTML = html;
   renderMotto(nx, S, live, picked, doneHere);
   document.documentElement.style.setProperty("--next", nx.day === "rest" ? "var(--rest)" : `var(${PLANS[S.rot][nx.day].color})`);
+  document.documentElement.style.setProperty("--home-bg", `url("./bg-${nx.day}.webp")`);
   if ($("next-go")) $("next-go").addEventListener("click", () => openDay(nx.step, nx.day, true, nx.cycle));
   if ($("next-resume")) $("next-resume").addEventListener("click", () => openDay(sess.step, sess.day, false, sess.cycle));
   if ($("next-peek")) $("next-peek").addEventListener("click", () => openDay(nx.step, nx.day, false, nx.cycle));
@@ -3251,7 +3281,10 @@ function syncUI() {
 }
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    ["./bg-legs.webp", "./bg-push.webp", "./bg-pull.webp", "./bg-rest.webp"].forEach(u => { const img = new Image(); img.src = u; });
+  });
 }
 
 $("save-btn").addEventListener("click", () => {
