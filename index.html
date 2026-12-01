@@ -567,6 +567,16 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
   color: var(--good); font-variant-numeric: tabular-nums;
 }
 .prog-hint .ic { width: 13px; height: 13px; stroke-width: 2.8; }
+.prog-hint-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.step-btn, .step-pick button {
+  min-height: 30px; padding: 3px 10px; border-radius: var(--r-sm); font: inherit; font-size: 0.8rem; font-weight: 800;
+  font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ink);
+  background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--good) 40%, transparent);
+}
+.step-btn { flex: none; white-space: nowrap; line-height: 1.2; height: 30px; min-width: 0; }
+.step-pick { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.step-pick button { min-width: 48px; }
+.step-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--good) 28%, var(--surface-2)); border-color: var(--good); }
 .ex-prog-badge {
   font-size: 0.85rem; font-weight: 800; font-stretch: var(--narrow); padding: 3px 9px; border-radius: var(--r-sm);
   background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -1422,6 +1432,7 @@ function defaultState() {
     fatigue: "off", // "off" | "afterB" | "all": extra rest day
     minPlate: 2.5, // smallest plate per side (2.5 -> 5 kg bar steps, 1.25 -> 2.5 kg bar steps)
     notes: {}, // { [exId]: "Seat 4, pin 6" }
+    kgSteps: {}, // { [exId]: 2.5 } how much weight to add when the top of the rep range is hit
     theme: "",
     batterySaver: false, // true turns off the frosted blur
     keepAwake: true // keep the screen on while a workout is running (not while paused)
@@ -2409,18 +2420,38 @@ function mainTemplateRows(spec, workKg, isDl, maxKg) {
   return rows;
 }
 
+// Smallest jump the gym allows per exercise. Dumbbells go up by 2.5 kg; machines differ, so each one can be changed on its card.
+const KG_STEP_OPTIONS = [1, 2, 2.5, 5, 7, 10];
+const DEFAULT_KG_STEP = { incline: 2.5, isoincline: 2.5, bicep: 2.5, hammer: 2.5, shrugs: 2.5, hyper45: 2.5, situps: 2.5 };
+function kgStepFor(exId) {
+  const v = Number(state.kgSteps && state.kgSteps[exId]);
+  return KG_STEP_OPTIONS.includes(v) ? v : (DEFAULT_KG_STEP[exId] || 5);
+}
+function repRange(ex) {
+  const nums = (String(ex.reps).match(/\d+/g) || []).map(Number);
+  return nums.length ? { lo: nums[0], hi: nums[nums.length - 1] } : null;
+}
+
+// Boxes show today's target, not a copy of last time (that is already in the line above):
+// same kg and one more rep than last time, or more kg and the bottom of the range once every set hit the top.
 function exTemplateRows(ex, setsCount, prev, isDl) {
   const rows = [];
+  const range = repRange(ex);
+  const bump = !isDl ? hitTopOfRange(ex, prev) : null;
   for (let i = 0; i < setsCount; i++) {
     const prevSet = prev && prev.sets && prev.sets[i];
     const baseKg = (prevSet && prevSet.kg) || (prev && prev.sets && prev.sets[0] && prev.sets[0].kg) || (prev && prev.kg) || "";
-    const suggestedKg = isDl && baseKg ? deloadAccessoryKg(baseKg) : baseKg;
-    rows.push({
-      kg: suggestedKg,
-      reps: isDl ? "" : ((prevSet && prevSet.reps) || ""),
-      placeholderReps: isDl ? ex.reps : ((prevSet && prevSet.reps) || ex.reps),
-      tag: ""
-    });
+    if (isDl) {
+      rows.push({ kg: baseKg ? deloadAccessoryKg(baseKg) : "", reps: "", placeholderReps: ex.reps, tag: "" });
+      continue;
+    }
+    if (bump && bump.kg && range) {
+      rows.push({ kg: String(Math.round((bump.kg + kgStepFor(ex.id)) * 100) / 100), reps: String(range.lo), tag: "" });
+      continue;
+    }
+    const lastReps = parseInt(prevSet && prevSet.reps, 10);
+    const target = prev && prev.sameRot && range && lastReps > 0 ? String(Math.min(lastReps + 1, range.hi)) : "";
+    rows.push({ kg: baseKg, reps: target, placeholderReps: target || ex.reps, tag: "" });
   }
   return rows;
 }
@@ -2667,6 +2698,44 @@ function bindNoteSlot(card, exId) {
   if (openBtn) openBtn.addEventListener("click", paintEditor);
 }
 
+// Pick how much weight this exercise goes up by; the boxes update right away
+function bindStepPicker(card, exId, ctx, tmpl) {
+  const wrap = card.querySelector(`[data-step-for="${exId}"]`);
+  if (!wrap) return;
+  const paint = () => {
+    const btn = wrap.querySelector("[data-step-open]");
+    if (btn) btn.textContent = `+${fmt(kgStepFor(exId))} kg`;
+    const fresh = exTemplateRows(ctx.ex, ctx.setsCount, ctx.prev, false);
+    card.querySelectorAll(".set-row").forEach(tr => {
+      const i = Number(tr.dataset.idx);
+      const t = fresh[i];
+      if (!t) return;
+      if (tmpl[i]) Object.assign(tmpl[i], { kg: t.kg, reps: t.reps, placeholderReps: t.placeholderReps });
+      tr.dataset.tkg = t.kg || "";
+      tr.dataset.treps = t.reps || "";
+      const k = tr.querySelector("[data-sf='kg']"), r = tr.querySelector("[data-sf='reps']");
+      if (k) k.placeholder = t.kg ? fmt(t.kg) : "kg";
+      if (r) r.placeholder = t.placeholderReps || t.reps || "reps";
+    });
+  };
+  wrap.addEventListener("click", e => {
+    if (e.target.closest("[data-step-open]")) {
+      const open = wrap.querySelector(".step-pick");
+      if (open) { open.remove(); return; }
+      const cur = kgStepFor(exId);
+      wrap.insertAdjacentHTML("beforeend", `<div class="step-pick" role="group" aria-label="Add this much weight">${KG_STEP_OPTIONS.map(v => `<button type="button" data-step="${v}" aria-pressed="${v === cur}">+${fmt(v)}</button>`).join("")}</div>`);
+      return;
+    }
+    const pick = e.target.closest("[data-step]");
+    if (!pick) return;
+    if (!state.kgSteps) state.kgSteps = {};
+    state.kgSteps[exId] = Number(pick.dataset.step);
+    save();
+    wrap.querySelector(".step-pick")?.remove();
+    paint();
+  });
+}
+
 function renderSheet() {
   const S = STEPS[state.step];
   const sheet = $("sheet");
@@ -2777,6 +2846,7 @@ function renderSheet() {
   }
 
   const exerciseTemplates = {};
+  const exerciseCtx = {};
 
   if (P.main) {
     const spec = S.lifts[P.main.lift];
@@ -2841,8 +2911,9 @@ function renderSheet() {
       : "";
     const bump = !S.dl ? hitTopOfRange(ex, prev) : null;
     const bumpHtml = bump
-      ? `<div class="prog-hint">${ic("up")}Hit ${bump.sets}×${bump.top}${bump.kg ? ` @ ${fmt(bump.kg)} kg` : ""} last time — add weight</div>`
+      ? `<div class="prog-hint-wrap" data-step-for="${ex.id}"><div class="prog-hint">${ic("up")}Hit ${bump.sets}×${bump.top}${bump.kg ? ` @ ${fmt(bump.kg)} kg` : ""} last time — add weight</div>${bump.kg ? `<button type="button" class="step-btn" data-step-open aria-label="Weight step for this exercise">+${fmt(kgStepFor(ex.id))} kg</button>` : ""}</div>`
       : "";
+    exerciseCtx[ex.id] = { ex, prev, setsCount };
 
     todayRows.push({ id: ex.id, name: ex.name, done: doneCount, total: sets.length, optional: !!ex.optional });
     html += `
@@ -2968,6 +3039,7 @@ function renderSheet() {
     const restSec = Number(card.dataset.rest) || 90;
     const tmpl = exerciseTemplates[exId] || [];
     bindNoteSlot(card, exId);
+    if (exerciseCtx[exId]) bindStepPicker(card, exId, exerciseCtx[exId], tmpl);
 
     const updateProgressUI = sets => {
       const doneCount = sets.filter(s => s.done).length;
@@ -3360,6 +3432,7 @@ function validBackup(p) {
   if (p.drafts !== undefined && !(isObj(p.drafts) && Object.values(p.drafts).every(d => isObj(d) &&
       Object.values(d).every(ex => isObj(ex) && Array.isArray(ex.sets) && ex.sets.every(okSet))))) return false;
   if (p.notes !== undefined && !(isObj(p.notes) && Object.values(p.notes).every(v => typeof v === "string" && v.length <= 240))) return false;
+  if (p.kgSteps !== undefined && !(isObj(p.kgSteps) && Object.values(p.kgSteps).every(v => typeof v === "number" && v > 0 && v <= 20))) return false;
   if (p.batterySaver !== undefined && typeof p.batterySaver !== "boolean") return false;
   if (p.theme !== undefined && !["", "light", "dark"].includes(p.theme)) return false;
   if (p.fatigue !== undefined && !["off", "afterB", "all"].includes(p.fatigue)) return false;
