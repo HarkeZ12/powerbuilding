@@ -547,11 +547,10 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 .pulse-next { animation: pulseRow .9s ease-out; border-radius: var(--r-md); }
 
 /* Accessories */
-.ex-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; }
-.ex-card { padding: 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
-.ex-card:last-child { border-bottom: none; }
+.ex-list { display: flex; flex-direction: column; gap: 14px; }
+.ex-card { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 12px; }
 .ex-card.done { background: color-mix(in srgb, var(--day) 5%, var(--surface)); }
-.ex-card-head { display: flex; flex-direction: column; gap: 4px; }
+.ex-card-head { display: flex; flex-direction: column; gap: 6px; }
 .ex-head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .ex-title { font-size: 1.06rem; font-weight: 800; line-height: 1.25; }
 .ex-alt { display: block; font-size: .82rem; font-weight: 500; color: var(--muted); margin-top: 1px; }
@@ -568,15 +567,15 @@ body[data-view="home"] .round-track i.now { background: var(--next, var(--day));
 }
 .prog-hint .ic { width: 13px; height: 13px; stroke-width: 2.8; }
 .prog-hint-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.step-btn, .step-pick button {
+.kgstep-btn, .kgstep-pick button {
   min-height: 30px; padding: 3px 10px; border-radius: var(--r-sm); font: inherit; font-size: 0.8rem; font-weight: 800;
   font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ink);
   background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--good) 40%, transparent);
 }
-.step-btn { flex: none; white-space: nowrap; line-height: 1.2; height: 30px; min-width: 0; }
-.step-pick { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
-.step-pick button { min-width: 48px; }
-.step-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--good) 28%, var(--surface-2)); border-color: var(--good); }
+.kgstep-btn { flex: none; white-space: nowrap; line-height: 1.2; height: 30px; min-width: 0; }
+.kgstep-pick { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.kgstep-pick button { min-width: 48px; }
+.kgstep-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--good) 28%, var(--surface-2)); border-color: var(--good); }
 .ex-prog-badge {
   font-size: 0.85rem; font-weight: 800; font-stretch: var(--narrow); padding: 3px 9px; border-radius: var(--r-sm);
   background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -878,8 +877,8 @@ body[data-view="workout"] .menu-bg,
 }
 
 /* Panels: inner boxes that used the page colour become a soft inset of the glass */
-.next-card, .hero, .ex-list, .header-actions, .drawer, .rest-content, .dock, dialog.finish, .today-list { --bg: var(--card-inset); }
-.next-card, .header-actions, .drawer, .icon-pill, .back-btn, .hero, .ex-list, .rest-content, .days, .today-toggle, .today-list {
+.next-card, .hero, .ex-card, .header-actions, .drawer, .rest-content, .dock, dialog.finish, .today-list { --bg: var(--card-inset); }
+.next-card, .header-actions, .drawer, .icon-pill, .back-btn, .hero, .ex-card, .rest-content, .days, .today-toggle, .today-list {
   background: linear-gradient(145deg, var(--glass-w1), var(--glass-w2));
   border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge-soft), var(--shadow);
@@ -898,7 +897,7 @@ dialog.finish { background: var(--glass-strong); -webkit-backdrop-filter: blur(1
 .hd-btn { background: var(--card-inset); border: 1px solid var(--edge-soft); }
 .stepper-card { background: transparent; border: none; padding: 4px 2px 0; }
 .today-row { padding: 4px 8px; }
-.ex-card.done { background: color-mix(in srgb, var(--day) 8%, transparent); }
+.ex-card.done { background: linear-gradient(color-mix(in srgb, var(--day) 8%, transparent), color-mix(in srgb, var(--day) 8%, transparent)), linear-gradient(145deg, var(--glass-w1), var(--glass-w2)); }
 .set-row td { background: var(--card-inset); }
 .round-track i { background: color-mix(in srgb, var(--ink) 12%, transparent); }
 
@@ -2720,18 +2719,18 @@ function bindStepPicker(card, exId, ctx, tmpl) {
   };
   wrap.addEventListener("click", e => {
     if (e.target.closest("[data-step-open]")) {
-      const open = wrap.querySelector(".step-pick");
+      const open = wrap.querySelector(".kgstep-pick");
       if (open) { open.remove(); return; }
       const cur = kgStepFor(exId);
-      wrap.insertAdjacentHTML("beforeend", `<div class="step-pick" role="group" aria-label="Add this much weight">${KG_STEP_OPTIONS.map(v => `<button type="button" data-step="${v}" aria-pressed="${v === cur}">+${fmt(v)}</button>`).join("")}</div>`);
+      wrap.insertAdjacentHTML("beforeend", `<div class="kgstep-pick" role="group" aria-label="Add this much weight">${KG_STEP_OPTIONS.map(v => `<button type="button" data-kgstep="${v}" aria-pressed="${v === cur}">+${fmt(v)}</button>`).join("")}</div>`);
       return;
     }
-    const pick = e.target.closest("[data-step]");
+    const pick = e.target.closest("[data-kgstep]");
     if (!pick) return;
     if (!state.kgSteps) state.kgSteps = {};
-    state.kgSteps[exId] = Number(pick.dataset.step);
+    state.kgSteps[exId] = Number(pick.dataset.kgstep);
     save();
-    wrap.querySelector(".step-pick")?.remove();
+    wrap.querySelector(".kgstep-pick")?.remove();
     paint();
   });
 }
@@ -2911,7 +2910,7 @@ function renderSheet() {
       : "";
     const bump = !S.dl ? hitTopOfRange(ex, prev) : null;
     const bumpHtml = bump
-      ? `<div class="prog-hint-wrap" data-step-for="${ex.id}"><div class="prog-hint">${ic("up")}Hit ${bump.sets}×${bump.top}${bump.kg ? ` @ ${fmt(bump.kg)} kg` : ""} last time — add weight</div>${bump.kg ? `<button type="button" class="step-btn" data-step-open aria-label="Weight step for this exercise">+${fmt(kgStepFor(ex.id))} kg</button>` : ""}</div>`
+      ? `<div class="prog-hint-wrap" data-step-for="${ex.id}"><div class="prog-hint">${ic("up")}Hit ${bump.sets}×${bump.top}${bump.kg ? ` @ ${fmt(bump.kg)} kg` : ""} last time — add weight</div>${bump.kg ? `<button type="button" class="kgstep-btn" data-step-open aria-label="Weight step for this exercise">+${fmt(kgStepFor(ex.id))} kg</button>` : ""}</div>`
       : "";
     exerciseCtx[ex.id] = { ex, prev, setsCount };
 

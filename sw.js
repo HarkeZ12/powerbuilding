@@ -1,4 +1,4 @@
-const CACHE = "pb-app-v17";
+const CACHE = "pb-app-v18";
 const FONT_CACHE = "pb-fonts-v1";
 const NET_TIMEOUT = 2500;
 const ASSETS = [
