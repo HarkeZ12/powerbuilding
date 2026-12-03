@@ -1,11 +1,36 @@
-# My Powerbuilding (Legs → Push → Pull → Rest)
+# My Powerbuilding
 
-A clean, offline-friendly single-file powerbuilding tracker with A/B rotation (Strength + Hypertrophy), visual plate loader, dynamic warm-ups, per-set logging, live workout stopwatch, auto-rest timer, and progression history.
+A workout tracker for my own powerbuilding program: a Legs, Push, Pull, Rest
+split that runs in rounds of strength and hypertrophy weeks, starting and ending
+with a deload. It is one HTML file with no backend, and it works offline once
+installed on the phone.
 
-## Local Use
-Open `index.html` directly in your browser.
+**Open it:** https://powerbuilding-zeta.vercel.app
 
-## Phone Use (GitHub Pages)
-1. Push `index.html` to a GitHub repo and enable **Settings → Pages → Deploy from branch (`main` / root)**.
-2. Open the GitHub Pages URL on your phone and use **Add to Home Screen**.
-3. Use **Program guide & phone backup** at the bottom to export/import JSON or copy a transfer code between devices.
+<p>
+  <img src="docs/screenshot-home.png" alt="Home screen with the next workout" width="300">
+  <img src="docs/screenshot-workout.png" alt="Workout screen with plate loader and warm-up sets" width="300">
+</p>
+
+## What it does
+
+- Works out the weight for each main lift from your squat, bench and deadlift
+  maxes and the current round (deload, strength, hypertrophy, peak).
+- Shows which plates to load on each side and suggests warm-up sets.
+- Logs every set, with a workout stopwatch and a rest timer that starts after
+  each set.
+- Keeps a history of finished workouts and how your lifts progress.
+- Rounds weights to the plates you have (2.5 kg or 1.25 kg steps, set per
+  exercise).
+
+Everything is saved in the browser's local storage. To move to another phone,
+download a JSON backup or copy a transfer code from the settings.
+
+## Run it locally
+
+Open `index.html` in a browser. On a phone, open the link above and use
+**Add to Home Screen** to install it.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
