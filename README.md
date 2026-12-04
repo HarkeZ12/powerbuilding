@@ -8,8 +8,8 @@ installed on the phone.
 **Open it:** https://powerbuilding-zeta.vercel.app
 
 <p>
-  <img src="docs/screenshot-home.png" alt="Home screen with the next workout" width="300">
-  <img src="docs/screenshot-workout.png" alt="Workout screen with plate loader and warm-up sets" width="300">
+  <img src="docs/home-dark.png" alt="Home screen with the next workout" width="300">
+  <img src="docs/workout-dark.png" alt="Workout screen with plate loader and warm-up sets" width="300">
 </p>
 
 ## What it does
